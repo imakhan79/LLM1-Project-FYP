@@ -9,6 +9,7 @@ from database.meetings import MeetingRepository
 from gui.context import AppContext
 from gui.dashboard import meeting_row
 from gui.widgets import Page, button, fill, row, table
+from services.meeting_service import is_approved
 
 
 class HistoryPage(Page):
@@ -97,17 +98,22 @@ class HistoryPage(Page):
             self.context.notify("Generate the minutes before saving to Supabase.", True)
             return
         replace = " It replaces the copy saved earlier." if meeting.cloud_id else ""
-        if not self.context.confirm(self, "Save to Supabase", "Save the transcript, participants "
-                                    f"and minutes to Supabase? Audio is not uploaded.{replace}"):
+        if not self.context.confirm(self, "Save to Supabase", "Save the transcript, participants, "
+                                    "minutes, approval and recipients of prepared messages to "
+                                    f"Supabase? Audio is not uploaded.{replace}"):
             return
 
         def work(_progress) -> str:
             repository = MeetingRepository(self.context.client())
             current = meeting.current
+            # An approval of an older version does not belong to the saved minutes.
+            approval = meeting.approval
+            if approval and approval.version != current.version:
+                approval = None
             new_id = repository.save_result(
                 meeting.title, meeting.segments, meeting.matches, current.minutes,
                 meeting.report, current.provider, current.model, meeting.participants,
-                meeting.original_texts)
+                meeting.original_texts, approval, is_approved(meeting), meeting.sharing_logs)
             # The old copy goes only after the new one is complete.
             old = {row["id"] for row in repository.history(1000)} & {meeting.cloud_id}
             for meeting_id in old:

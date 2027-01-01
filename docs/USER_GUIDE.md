@@ -21,6 +21,7 @@ It has no audio, uses no AI and is not counted in the totals.
 **Keyword dictionary:** edits apply after *Save*, to the next transcript or summary.
 
 **Supabase:** sign in on *Account*, then use *Save to Supabase* in *Meeting history*.
+This saves the newest minutes, their latest approval and the messages prepared under it.
 
 ## What the automatic check means
 

@@ -39,7 +39,8 @@ Status: [x] done and tested, [~] in progress, [ ] not started
 - [~] **Phase 10: PDF and sharing**
   - [x] PDF, preview, approval, email draft, WhatsApp link, local sharing log
   - [ ] Draft opened in a real email program, real WhatsApp chat
-  - [ ] Approvals and sharing logs copied to Supabase (stored locally for now)
+  - [x] Latest approval and its sharing logs saved with the meeting to Supabase
+        (tested against the schema file, not yet with a real account)
 - [~] **Phase 11: Research and evaluation**
   - [x] Methods A-D, metrics, blind review sheets, CSV, graphs, held-out split
   - [x] Whisper experiment run on synthetic speech (code check only, not a result)

@@ -9,6 +9,7 @@ from supabase import Client, PostgrestAPIError
 
 from ai.schemas import UNSPECIFIED, MeetingSummary
 from ai.verifier import VerificationReport
+from database.local_store import Approval, SharingLog
 from database.supabase_client import DatabaseError
 from dictionary.matcher import KeywordMatch
 from speech.timestamps import Segment
@@ -65,6 +66,9 @@ class MeetingRepository:
         model: str,
         participants: Sequence[str] = (),
         original_texts: Mapping[int, str] | None = None,
+        approval: Approval | None = None,
+        approval_valid: bool = False,
+        sharing_logs: Sequence[SharingLog] = (),
     ) -> str:
         """Save one processed meeting and return its id.
 
@@ -76,11 +80,15 @@ class MeetingRepository:
             self._insert("participants", [
                 {"meeting_id": meeting_id, "name": name} for name in participants
             ])
-            self._save_children(
+            summary_id = self._save_children(
                 meeting_id, segments, matches, minutes, report, provider, model,
                 original_texts or {},
             )
-            self.update(meeting_id, status="summarized")
+            if approval:
+                self._save_approval(
+                    meeting_id, summary_id, approval, approval_valid, sharing_logs)
+            approved = approval is not None and approval_valid
+            self.update(meeting_id, status="approved" if approved else "summarized")
         except Exception:
             try:
                 self.delete(meeting_id, confirmed=True)
@@ -95,7 +103,7 @@ class MeetingRepository:
         self, meeting_id: str, segments: Sequence[Segment], matches: Sequence[KeywordMatch],
         minutes: MeetingSummary, report: VerificationReport, provider: str, model: str,
         originals: Mapping[int, str],
-    ) -> None:
+    ) -> str:
         rows = self._insert("transcript_segments", [
             {"meeting_id": meeting_id, "segment_number": s.id, "start_seconds": s.start,
              "end_seconds": s.end, "original_text": originals.get(s.id, s.text),
@@ -143,6 +151,26 @@ class MeetingRepository:
                 for number in dict.fromkeys(claim.evidence) if number in segment_ids
             ]
         self._insert("evidence", evidence)
+        return parent["summary_id"]
+
+    def _save_approval(
+        self, meeting_id: str, summary_id: str, approval: Approval, valid: bool,
+        sharing_logs: Sequence[SharingLog],
+    ) -> None:
+        """Save the latest approval and the messages prepared under it."""
+        approval_id = self._insert("approvals", [{
+            "meeting_id": meeting_id, "summary_id": summary_id,
+            "document_hash": approval.document_hash,
+            "recipients_hash": approval.recipients_hash,
+            "status": "approved" if valid else "invalidated",
+            "approved_at": approval.approved_at.isoformat(),
+        }])[0]["id"]
+        self._insert("sharing_logs", [
+            {"meeting_id": meeting_id, "approval_id": approval_id, "channel": log.channel,
+             "recipient": log.recipient, "status": "prepared",
+             "created_at": log.created_at.isoformat()}
+            for log in sharing_logs if log.created_at >= approval.approved_at
+        ])
 
     def _insert(self, table: str, rows: list[Row]) -> list[Row]:
         return self._run(self._client.table(table).insert(rows)) if rows else []
