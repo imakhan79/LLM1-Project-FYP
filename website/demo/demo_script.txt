@@ -1,4 +1,11 @@
 SAMPLE SCRIPT - a fictional meeting read by computer voices
 
-Speaker 2: i
-Speaker 2: e
+Speaker 1: Good morning. Let us start the project meeting.
+Speaker 2: The PCB layout is complete. Ahmed will finish the PCB testing by Friday.
+Speaker 1: Please send the report to the client only after approval.
+Speaker 2: Understood. I will not send it before approval.
+Speaker 1: The design review is on Tuesday. Sorry, not Tuesday. The design review is on Thursday.
+Speaker 2: We could order another board, but we have not decided yet.
+Speaker 1: Sara will prepare the test report by Monday.
+Speaker 2: Who will approve the final report?
+Speaker 1: We will decide that in the next meeting. Thank you.

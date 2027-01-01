@@ -32,3 +32,6 @@ models/
 .idea/
 .claude/settings.local.json
 node_modules/
+
+# Synthetic demo audio, safe to publish
+!website/demo/*.mp3
