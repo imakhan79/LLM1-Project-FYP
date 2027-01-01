@@ -107,13 +107,16 @@ def test_incomplete_setup_keeps_the_function_closed(
     claude: FakeClaude, call, monkeypatch: pytest.MonkeyPatch, name: str, value: str
 ) -> None:
     monkeypatch.setenv(name, value)
-    assert call("GET") == (200, {"ready": False})
+    status, data = call("GET")
+    assert status == 200 and data["ready"] is False
+    assert len(data["problems"]) == 1 and data["problems"][0].startswith(name)
+    assert "short" not in data["problems"][0]
     assert call(code=value)[0] == 503
     assert claude.prompts == []
 
 
 def test_ready_and_provider_error(claude: FakeClaude, call, monkeypatch) -> None:
-    assert call("GET") == (200, {"ready": True})
+    assert call("GET") == (200, {"ready": True, "problems": []})
 
     def fail(*_args: object) -> None:
         raise ProviderError("Claude rate limit reached. Try again later.")

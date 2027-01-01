@@ -55,10 +55,22 @@ class MinutesRequest(BaseModel):
     consent: bool = False
 
 
+def setup_problems() -> list[str]:
+    """Say what the owner still has to set, without revealing any value."""
+    problems = []
+    if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
+        problems.append("ANTHROPIC_API_KEY is empty")
+    code = os.environ.get("MEETMIND_ACCESS_CODE", "").strip()
+    if not code:
+        problems.append("MEETMIND_ACCESS_CODE is empty")
+    elif len(code) < MIN_CODE_LENGTH:
+        problems.append(f"MEETMIND_ACCESS_CODE needs at least {MIN_CODE_LENGTH} characters")
+    return problems
+
+
 def is_ready() -> bool:
     """True when the owner has set both the API key and a long enough code."""
-    return bool(os.environ.get("ANTHROPIC_API_KEY", "").strip()) and len(
-        os.environ.get("MEETMIND_ACCESS_CODE", "").strip()) >= MIN_CODE_LENGTH
+    return not setup_problems()
 
 
 def code_is_correct(code: str) -> bool:
@@ -120,7 +132,8 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801 - Vercel requires this name
 
     def do_GET(self) -> None:  # noqa: N802
         """Report readiness without revealing any configuration value."""
-        self._reply(200, {"ready": is_ready()})
+        problems = setup_problems()
+        self._reply(200, {"ready": not problems, "problems": problems})
 
     def do_POST(self) -> None:  # noqa: N802
         """Check the size, the code and the data, then call Claude."""
