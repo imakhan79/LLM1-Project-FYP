@@ -4,61 +4,165 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>MeetMind AI: Urdu-English meeting minutes</title>
-<meta name="description" content="A Windows desktop app that turns Urdu-English meetings into minutes with evidence.">
+<meta name="description" content="A Windows desktop app that turns Urdu-English meetings into minutes you can check against the transcript.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231e1b4b'/><path d='M8 13v6M13 9v14M18 12v8M23 14v4' stroke='%23fde68a' stroke-width='2.6' stroke-linecap='round'/></svg>">
 <style>
-:root { --ink:#1e1b4b; --text:#334155; --accent:#4f46e5; --line:#e2e8f0; --bg:#f8fafc; }
+:root { --ink:#1e1b4b; --text:#3b4258; --muted:#5d6480; --accent:#4f46e5; --mark:#fde68a; --line:#dfe2ee; --bg:#f7f8fc; --card:#fff; }
 * { box-sizing:border-box; }
+html { scroll-behavior:smooth; }
 body { margin:0; font:17px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); }
-header { background:var(--ink); color:#fff; }
-.wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
-header .wrap { padding-top:64px; padding-bottom:64px; }
-h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; max-width:18em; }
-header p { max-width:38em; margin:0 0 28px; color:#e0e7ff; }
-h2 { color:var(--ink); margin:56px 0 16px; font-size:26px; }
+.wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
 a { color:var(--accent); }
-.button { display:inline-block; background:#fff; color:var(--ink); padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; }
-a:focus-visible { outline:3px solid #a5b4fc; outline-offset:3px; }
-ol,ul { padding-left:1.3em; max-width:42em; } li { margin:8px 0; }
-figure { margin:0 0 32px; } img { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; display:block; }
-figcaption { font-size:15px; margin-top:8px; }
-pre { background:var(--ink); color:#e0e7ff; padding:18px; border-radius:10px; overflow-x:auto; font-size:15px; }
-footer { border-top:1px solid var(--line); margin-top:64px; padding:24px 0; font-size:15px; }
+:focus-visible { outline:3px solid #818cf8; outline-offset:3px; }
+h1,h2,h3 { color:var(--ink); line-height:1.2; text-wrap:balance; }
+h2 { font-size:clamp(25px,3.4vw,34px); margin:0 0 12px; }
+h3 { font-size:19px; margin:0 0 6px; }
+section { padding:72px 0; scroll-margin-top:64px; }
+.lead { max-width:40em; margin:0 0 32px; }
+
+.top { background:var(--ink); color:#fff; }
+nav { display:flex; align-items:center; gap:8px 28px; flex-wrap:wrap; padding:18px 0; }
+nav a { color:#d9dcfb; text-decoration:none; font-size:16px; padding:4px 0; }
+nav a:hover { color:#fff; text-decoration:underline; text-underline-offset:5px; }
+nav .brand { color:#fff; font-weight:700; font-size:20px; margin-right:auto; }
+.hero { padding:56px 0 150px; }
+.hero h1 { color:#fff; font-size:clamp(33px,5.6vw,58px); letter-spacing:-.02em; margin:0 0 20px; max-width:15em; }
+.hero p { font-size:19px; max-width:36em; color:#d9dcfb; margin:0 0 30px; }
+.actions { display:flex; gap:12px; flex-wrap:wrap; }
+.button { display:inline-block; padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; background:var(--mark); color:var(--ink); }
+.button.quiet { background:transparent; color:#fff; box-shadow:inset 0 0 0 1.5px #7c7fc0; }
+
+.demo { margin-top:-102px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 44px #1e1b4b24; overflow:hidden; }
+.demo-note { margin:0; padding:12px 24px; font-size:15px; color:var(--muted); border-bottom:1px solid var(--line); }
+.cols { display:grid; grid-template-columns:1fr 1fr; }
+.cols > div { padding:24px; }
+.cols > div + div { border-left:1px solid var(--line); }
+.line { margin:12px 0 0; padding:12px 14px; border-radius:10px; transition:background .2s, box-shadow .2s; }
+.line time { display:block; font-size:14px; color:var(--muted); font-variant-numeric:tabular-nums; }
+.line.on { background:#eef0ff; box-shadow:inset 0 0 0 2px var(--accent); }
+mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 2px; }
+.item { display:block; width:100%; text-align:left; font:inherit; color:inherit; background:none; border:1px solid var(--line); border-radius:10px; padding:10px 14px; margin-top:10px; cursor:pointer; }
+.item:hover { border-color:var(--accent); }
+.item[aria-pressed=true] { border-color:var(--accent); box-shadow:inset 0 0 0 1px var(--accent); background:#eef0ff; }
+.item b { display:block; font-size:14px; font-weight:600; color:var(--accent); }
+
+.features { display:grid; grid-template-columns:repeat(2,1fr); gap:32px 56px; }
+.features p { margin:0; }
+.steps { list-style:none; counter-reset:s; padding:0; margin:0; border-top:1px solid var(--line); }
+.steps li { counter-increment:s; display:grid; grid-template-columns:44px 210px 1fr; gap:0 12px; padding:16px 0; border-bottom:1px solid var(--line); }
+.steps li::before { content:counter(s); color:var(--accent); font-weight:700; }
+.steps b { color:var(--ink); }
+.shots { background:#ebedf8; }
+figure { margin:0; } .shots .grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
+img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid #cfd3e8; }
+figcaption { font-size:15px; margin-top:10px; }
+pre { background:var(--ink); color:#e5e7ff; padding:20px; border-radius:12px; overflow-x:auto; font:15px/1.7 Consolas,monospace; }
+.status { max-width:44em; padding-left:1.2em; } .status li { margin:8px 0; }
+footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; } footer a { color:#fff; } footer p { margin:0 0 6px; }
+@media (max-width:760px) {
+  section { padding:52px 0; } .cols,.features,.shots .grid { grid-template-columns:1fr; }
+  .cols > div + div { border-left:0; border-top:1px solid var(--line); }
+  .steps li { grid-template-columns:32px 1fr; } .steps span { grid-column:2; }
+  nav .brand { width:100%; } .hero { padding-top:32px; }
+}
+@media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .line { transition:none; } }
 </style>
 </head>
 <body>
-<header><div class="wrap">
-<h1>Meeting minutes from Urdu-English conversations</h1>
-<p>MeetMind AI is a Windows desktop app. It transcribes a recording, finds important words with a keyword dictionary, and drafts minutes that link to the words they came from.</p>
-<a class="button" href="https://github.com/imakhan79/LLM1-Project-FYP">View the code on GitHub</a>
-</div></header>
-<main class="wrap">
-<h2>How it works</h2>
-<ol>
-<li>Record a meeting or open an audio or video file.</li>
-<li>Filter the audio and see its waveform and spectrum.</li>
-<li>Faster-Whisper writes the transcript on your computer.</li>
-<li>The dictionary marks names, deadlines, conditions and negations.</li>
-<li>An AI model drafts the minutes. You check each item against its evidence.</li>
-<li>Approve the minutes, then export a PDF or prepare an email draft.</li>
-</ol>
-<h2>Screens</h2>
-<figure><img src="summary.png" width="1860" height="1079" alt="AI summary screen with the transcript on the left and minutes with evidence times on the right"><figcaption>Each item shows when it was said. This is built-in sample data, not a real meeting.</figcaption></figure>
-<figure><img src="pdf.png" width="1860" height="1079" loading="lazy" alt="PDF and sharing screen with a preview of draft minutes"><figcaption>Nothing can be shared until the minutes are approved. Sample data.</figcaption></figure>
-<h2>Install on Windows</h2>
-<pre>git clone https://github.com/imakhan79/LLM1-Project-FYP.git
+<div class="top"><div class="wrap">
+  <nav aria-label="Main">
+    <a class="brand" href="/">MeetMind AI</a>
+    <a href="#features">Features</a><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#install">Install</a>
+    <a href="https://github.com/imakhan79/LLM1-Project-FYP">GitHub</a>
+  </nav>
+  <div class="hero">
+    <h1>Urdu-English meetings, turned into minutes you can check</h1>
+    <p>MeetMind AI is a Windows desktop app. It transcribes your meeting, drafts the minutes, and shows the exact words behind every point.</p>
+    <div class="actions"><a class="button" href="#install">Install on Windows</a><a class="button quiet" href="https://github.com/imakhan79/LLM1-Project-FYP">View the code</a></div>
+  </div>
+</div></div>
+
+<main>
+<div class="wrap">
+  <div class="demo" id="demo">
+    <p class="demo-note">Sample data. Select a point in the minutes to see where it was said.</p>
+    <div class="cols">
+      <div>
+        <h3>Transcript</h3>
+        <p class="line on" id="s1"><time>00:00</time><mark>Ahmed</mark> <mark>PCB</mark> ki <mark>testing</mark> <mark>Friday</mark> tak <mark>complete</mark> kar lena lekin report client ko <mark>approval</mark> <mark>ke baad</mark> <mark>bhejni</mark> hai.</p>
+        <p class="line" id="s2"><time>00:06</time>Design review <mark>Tuesday</mark>, <mark>nahi</mark> <mark>Thursday</mark>.</p>
+        <p class="line" id="s3"><time>00:09</time><mark>We could</mark> order another board.</p>
+      </div>
+      <div>
+        <h3>Minutes</h3>
+        <button class="item" aria-pressed="true" data-s="s1"><b>Action</b>Ahmed completes PCB testing by Friday</button>
+        <button class="item" aria-pressed="false" data-s="s1"><b>Condition</b>Send the report to the client only after approval</button>
+        <button class="item" aria-pressed="false" data-s="s2"><b>Decision</b>The design review is on Thursday</button>
+        <button class="item" aria-pressed="false" data-s="s3"><b>Suggestion, not a decision</b>Order another board</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<section id="features"><div class="wrap">
+  <h2>Built for how meetings really sound</h2>
+  <p class="lead">People switch between Urdu and English in one sentence, correct themselves, and add conditions. Those details decide what the minutes should say.</p>
+  <div class="features">
+    <div><h3>Keyword dictionary</h3><p>Link different spellings of a name, deadline or technical term, and edit the list for your own team.</p></div>
+    <div><h3>Evidence for each point</h3><p>Each point links to a time in the transcript. Double-click it to hear the recording.</p></div>
+    <div><h3>Your approval comes first</h3><p>Confirm or reject each item. Sharing stays locked until you approve, and any later change cancels the approval.</p></div>
+    <div><h3>Recordings stay with you</h3><p>Speech recognition runs on your computer. Transcript text goes to a cloud AI service only if you agree.</p></div>
+  </div>
+</div></section>
+
+<section id="how" style="padding-top:0"><div class="wrap">
+  <h2>From recording to PDF</h2>
+  <ol class="steps">
+    <li><b>Record or upload</b><span>Use a microphone, or open an audio or video file.</span></li>
+    <li><b>Clean the audio</b><span>Apply a high-pass filter and noise reduction, and compare the graphs.</span></li>
+    <li><b>Transcribe</b><span>Faster-Whisper writes the text with times. Correct any wrong words.</span></li>
+    <li><b>Draft the minutes</b><span>Claude or a local Ollama model drafts them, with help from the dictionary.</span></li>
+    <li><b>Review and share</b><span>Approve, export a PDF, or open an email draft. You press send.</span></li>
+  </ol>
+</div></section>
+
+<section id="screens" class="shots"><div class="wrap">
+  <h2>Inside the app</h2>
+  <p class="lead">Both screens show built-in sample data, not a real meeting.</p>
+  <div class="grid">
+    <figure><a href="summary.png"><img src="summary.png" width="1860" height="1079" loading="lazy" alt="AI summary screen: transcript on the left, minutes with evidence times on the right"></a><figcaption>Review the minutes beside the transcript.</figcaption></figure>
+    <figure><a href="pdf.png"><img src="pdf.png" width="1860" height="1079" loading="lazy" alt="PDF and sharing screen with a preview of unapproved minutes"></a><figcaption>Preview the PDF. The email and WhatsApp buttons stay off until you approve.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="install"><div class="wrap">
+  <h2>Install on Windows</h2>
+  <p class="lead">You need Python 3.11, FFmpeg and Git Bash. The <a href="https://github.com/imakhan79/LLM1-Project-FYP/blob/main/docs/INSTALLATION.md">installation guide</a> covers each one.</p>
+  <pre tabindex="0" aria-label="Install commands">git clone https://github.com/imakhan79/LLM1-Project-FYP.git
 cd LLM1-Project-FYP
 py -3.11 -m venv .venv
 source .venv/Scripts/activate
 python -m pip install -r requirements.txt
 python main.py</pre>
-<p>Use Git Bash. Python 3.11 and FFmpeg are required. See the <a href="https://github.com/imakhan79/LLM1-Project-FYP/blob/main/docs/INSTALLATION.md">installation guide</a>.</p>
-<h2>Project status</h2>
-<ul>
-<li>This is a student final year project, still in development.</li>
-<li>Accuracy on real Urdu-English meetings has not been measured yet, so no results are shown.</li>
-<li>Recordings stay on the computer. Transcript text goes to a cloud AI service only after the user agrees.</li>
-</ul>
+  <h3 style="margin-top:40px">Project status</h3>
+  <ul class="status">
+    <li>This is a student final year project and is still in development.</li>
+    <li>Accuracy on real Urdu-English meetings has not been measured yet.</li>
+    <li>The app runs on Windows, not in the browser.</li>
+  </ul>
+</div></section>
 </main>
-<footer><div class="wrap">Final year project, Electrical Engineering. LLM-Based Speech Summarization Using Keyword Dictionary for Urdu-English Conversations.</div></footer>
+
+<footer><div class="wrap">
+  <p>LLM-Based Speech Summarization Using Keyword Dictionary for Urdu-English Conversations</p>
+  <p>Electrical Engineering final year project. <a href="https://github.com/imakhan79/LLM1-Project-FYP">Source code</a></p>
+</div></footer>
+<script>
+const items = document.querySelectorAll(".item");
+items.forEach(item => item.addEventListener("click", () => {
+  items.forEach(other => other.setAttribute("aria-pressed", other === item));
+  document.querySelectorAll(".line").forEach(line => line.classList.toggle("on", line.id === item.dataset.s));
+}));
+</script>
 </body>
 </html>
