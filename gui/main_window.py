@@ -4,9 +4,10 @@ from __future__ import annotations
 
 import logging
 import sys
+from pathlib import Path
 
 from PySide6.QtCore import QSize, QTimer
-from PySide6.QtGui import QCloseEvent
+from PySide6.QtGui import QCloseEvent, QIcon
 from PySide6.QtWidgets import (
     QApplication, QHBoxLayout, QListWidget, QListWidgetItem, QMainWindow, QProgressBar,
     QStackedWidget, QVBoxLayout, QWidget,
@@ -42,6 +43,9 @@ PAGES = (
     ("account", "Account", 0xE77B, LoginPage),
     ("settings", "Settings", 0xE713, SettingsPage),
 )
+
+
+ICON_FILE = Path(__file__).resolve().parent.parent / "assets" / "icon.ico"
 
 
 class MainWindow(QMainWindow):
@@ -163,6 +167,7 @@ def run_app() -> int:
                         level=logging.WARNING, format="%(asctime)s %(levelname)s %(message)s")
     app = QApplication(sys.argv[:1])
     app.setApplicationName("MeetMind AI")
+    app.setWindowIcon(QIcon(str(ICON_FILE)))
     context = AppContext(load_settings())
     apply_theme(app, str(context.preferences.value("theme", "light")))
     window = MainWindow(context)

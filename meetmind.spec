@@ -3,7 +3,7 @@ from PyInstaller.utils.hooks import collect_data_files, collect_dynamic_libs, co
 
 from scripts.diagnose import DEPENDENCIES
 
-datas = [("dictionary/keywords.json", "dictionary")]
+datas = [("dictionary/keywords.json", "dictionary"), ("assets/icon.ico", "assets")]
 datas += collect_data_files("faster_whisper") + collect_data_files("arabic_reshaper")
 for distribution in DEPENDENCIES:
     if distribution != "pytest":
@@ -19,6 +19,6 @@ analysis = Analysis(
 )
 exe = EXE(
     PYZ(analysis.pure), analysis.scripts, [], exclude_binaries=True,
-    name="MeetMindAI", console=False,
+    name="MeetMindAI", console=False, icon="assets/icon.ico",
 )
 COLLECT(exe, analysis.binaries, analysis.datas, name="MeetMindAI")

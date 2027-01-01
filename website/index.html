@@ -56,6 +56,7 @@ mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 2px; 
 figure { margin:0; } .shots .grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
 img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid #cfd3e8; }
 figcaption { font-size:15px; margin-top:10px; }
+audio { width:100%; max-width:420px; display:block; margin:6px 0 8px; }
 pre { background:var(--ink); color:#e5e7ff; padding:20px; border-radius:12px; overflow-x:auto; font:15px/1.7 Consolas,monospace; }
 .status { max-width:44em; padding-left:1.2em; } .status li { margin:8px 0; }
 footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; } footer a { color:#fff; } footer p { margin:0 0 6px; }
@@ -72,7 +73,7 @@ footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; }
 <div class="top"><div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="/">MeetMind AI</a>
-    <a href="#features">Features</a><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#install">Install</a>
+    <a href="#features">Features</a><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#try">Demo files</a><a href="#install">Install</a>
     <a href="https://github.com/imakhan79/LLM1-Project-FYP">GitHub</a>
   </nav>
   <div class="hero">
@@ -132,6 +133,17 @@ footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; }
   <div class="grid">
     <figure><a href="summary.png"><img src="summary.png" width="1860" height="1079" loading="lazy" alt="AI summary screen: transcript on the left, minutes with evidence times on the right"></a><figcaption>Review the minutes beside the transcript.</figcaption></figure>
     <figure><a href="pdf.png"><img src="pdf.png" width="1860" height="1079" loading="lazy" alt="PDF and sharing screen with a preview of unapproved minutes"></a><figcaption>Preview the PDF. The email and WhatsApp buttons stay off until you approve.</figcaption></figure>
+  </div>
+</div></section>
+
+<section id="try" style="padding-bottom:0"><div class="wrap">
+  <h2>Try it with demo files</h2>
+  <p class="lead">A fictional 49-second meeting read by two computer voices, in English. Download a file and open it in the app under Upload audio/video.</p>
+  <div class="features">
+    <div><h3>Clear audio</h3><audio controls preload="none" src="demo/demo_meeting_clean.mp3" aria-label="Clear demo meeting"></audio><p><a href="demo/demo_meeting_clean.mp3" download>Download MP3</a></p></div>
+    <div><h3>Noisy audio</h3><audio controls preload="none" src="demo/demo_meeting_noisy.mp3" aria-label="Noisy demo meeting"></audio><p><a href="demo/demo_meeting_noisy.mp3" download>Download MP3</a>, with added hiss and 50 Hz hum</p></div>
+    <div><h3>Script</h3><p><a href="demo/demo_script.txt">Read what the voices say</a> and compare it with your transcript.</p></div>
+    <div><h3>Sample PDF</h3><p><a href="demo/demo_minutes.pdf">Open example minutes</a>. They come from built-in sample data, not from this audio.</p></div>
   </div>
 </div></section>
 

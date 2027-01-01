@@ -10,9 +10,14 @@ Urdu-English meeting recordings into evidence-linked English minutes.
 - [Installation](docs/INSTALLATION.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [Full project brief](docs/BRIEF.md)
-
 - [User guide](docs/USER_GUIDE.md)
 - [Database setup](docs/DATABASE_SETUP.md)
+- [Engineering concepts (Roman Urdu)](docs/ENGINEERING_CONCEPTS.md)
+- [Research methodology](docs/RESEARCH_METHODOLOGY.md)
+- [Testing](docs/TESTING.md)
+- [Troubleshooting](docs/TROUBLESHOOTING.md)
+- [Demo files](website/demo): fictional meeting read by computer voices, script and sample PDF
+- [Project website](https://llm1-project-fyp.vercel.app)
 
 ## Start the app
 

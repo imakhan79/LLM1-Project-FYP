@@ -36,3 +36,16 @@ def test_env_local_overrides_env(tmp_path: Path, monkeypatch: pytest.MonkeyPatch
     (tmp_path / ".env").write_text("CLAUDE_MODEL=first\n", encoding="utf-8")
     (tmp_path / ".env.local").write_text("CLAUDE_MODEL=second\n", encoding="utf-8")
     assert read_environment(tmp_path)["CLAUDE_MODEL"] == "second"
+
+
+def test_stereo_mix_is_not_reported_as_a_working_microphone(monkeypatch) -> None:
+    import sounddevice
+
+    from scripts.diagnose import Status, check_microphone
+
+    device = {"name": "Stereo Mix", "max_input_channels": 2}
+    monkeypatch.setattr(sounddevice, "query_devices",
+                        lambda kind=None: device if kind else [device])
+    assert check_microphone()[0].status is Status.WARN
+    device["name"] = "Microphone Array"
+    assert check_microphone()[0].status is Status.OK

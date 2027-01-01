@@ -48,8 +48,9 @@ Status: [x] done and tested, [~] in progress, [ ] not started
 - [~] **Phase 12: Testing and packaging**
   - [x] PyInstaller build file
   - [x] Windows .exe built and run on this PC: window, demo, PDF preview, Whisper
-  - [ ] .exe system check result, and .exe on a second PC without Python
-- [ ] **Documentation** (written alongside each phase)
+  - [x] App icon and demo files (synthetic English speech)
+  - [ ] .exe on a second PC without Python
+- [x] **Documentation**, including engineering concepts in Roman Urdu
 
 ## Needs the student
 - Anthropic API key with credits (until then: offline demo mode)

@@ -105,10 +105,16 @@ def check_microphone() -> list[CheckResult]:
     """List input devices without recording anything."""
     import sounddevice
 
+    from audio.recorder import default_microphone_name
+
     inputs = [d for d in sounddevice.query_devices() if d["max_input_channels"] > 0]
     if not inputs:
         return [CheckResult("Microphone", Status.WARN, "no input device found")]
-    return [CheckResult("Microphone", Status.OK, f"{len(inputs)} input entries found")]
+    default = default_microphone_name()
+    if not default or "stereo mix" in default.casefold():
+        detail = f"the Windows default is '{default or 'not set'}'; choose a microphone to record"
+        return [CheckResult("Microphone", Status.WARN, detail)]
+    return [CheckResult("Microphone", Status.OK, f"{default} (default)")]
 
 
 def check_whisper() -> list[CheckResult]:
