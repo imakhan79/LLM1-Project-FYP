@@ -23,6 +23,7 @@ from gui.main_window import PAGES, MainWindow
 from gui.summary_page import EditMinutesDialog
 from gui.theme import apply_theme
 from gui.widgets import is_rtl
+from scripts.diagnose import CheckResult, Status
 from services.meeting_service import (
     MeetingService, WorkflowError, is_approved, parse_names, status_of,
 )
@@ -254,3 +255,10 @@ def test_selecting_a_sidebar_item_opens_its_page(window: MainWindow) -> None:
     index = window.sidebar.model().index(window.sidebar.count() - 1, 0)
     window.sidebar.selectionModel().select(index, QItemSelectionModel.ClearAndSelect)
     assert window.stack.currentWidget() is window.pages["settings"]
+
+
+def test_system_check_shows_problems_first(window: MainWindow) -> None:
+    page = window.pages["settings"]
+    page._show_results([CheckResult("a", Status.OK, ""), CheckResult("b", Status.FAIL, ""),
+                        CheckResult("c", Status.WARN, "")])
+    assert [page.results.item(row, 0).text() for row in range(3)] == ["b", "c", "a"]

@@ -37,6 +37,9 @@ DEPENDENCIES: dict[str, str] = {
     "pytest": "pytest",
 }
 
+# Tests and research commands run from the source code, so the .exe leaves these out.
+SOURCE_ONLY = {"pytest", "jiwer"}
+
 
 class Status(Enum):
     """Outcome of one diagnostic check."""
@@ -76,6 +79,8 @@ def check_dependencies() -> list[CheckResult]:
     """Import every dependency, which also catches broken native libraries."""
     results = []
     for distribution, module in DEPENDENCIES.items():
+        if distribution in SOURCE_ONLY and getattr(sys, "frozen", False):
+            continue
         try:
             importlib.import_module(module)
             detail = importlib.metadata.version(distribution)

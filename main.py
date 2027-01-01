@@ -256,6 +256,7 @@ def build_parser() -> argparse.ArgumentParser:
     for command in (demo, process):
         command.add_argument("--save", action="store_true", help="also save to Supabase")
     commands.add_parser("register", help="create a Supabase account")
+    commands.add_parser("check", help="check this computer")
     commands.add_parser("history", help="list saved meetings")
     return parser
 
@@ -271,6 +272,10 @@ def main() -> int:
             from gui.main_window import run_app
 
             return run_app()
+        if args.command == "check":
+            from scripts.diagnose import main as diagnose
+
+            return diagnose()
         run(args)
     except EXPECTED_ERRORS as error:
         print(f"Error: {error}", file=sys.stderr)

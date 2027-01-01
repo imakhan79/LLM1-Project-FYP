@@ -25,7 +25,7 @@ Status: [x] done and tested, [~] in progress, [ ] not started
 - [~] **Phase 5: Speech recognition**
   - [x] Language choice, voice detection, progress, background work, corrections
   - [ ] Optional word-level timestamps
-  - [ ] Accuracy on real Urdu-English speech, 10-30 minute recordings
+  - [ ] Accuracy on real Urdu-English speech and real 10-30 minute meetings
 - [~] **Phase 6: Keyword dictionary**
   - [x] Exact, fuzzy, multi-word, Urdu script, context, editor, import and export
   - [ ] Supabase synchronization tested with a real account
@@ -47,7 +47,9 @@ Status: [x] done and tested, [~] in progress, [ ] not started
   - [ ] Real dataset and results
 - [~] **Phase 12: Testing and packaging**
   - [x] PyInstaller build file
-  - [x] Windows .exe built and run on this PC: window, demo, PDF preview, Whisper
+  - [x] Windows .exe built and run on this PC: window, demo, PDF preview, Whisper,
+        system check (0 failed)
+  - [x] 10-minute synthetic English audio transcribed
   - [x] App icon and demo files (synthetic English speech)
   - [ ] .exe on a second PC without Python
 - [x] **Documentation**, including engineering concepts in Roman Urdu

@@ -49,3 +49,12 @@ def test_stereo_mix_is_not_reported_as_a_working_microphone(monkeypatch) -> None
     assert check_microphone()[0].status is Status.WARN
     device["name"] = "Microphone Array"
     assert check_microphone()[0].status is Status.OK
+
+
+def test_packaged_app_does_not_need_source_only_tools(monkeypatch) -> None:
+    import sys
+
+    from scripts.diagnose import SOURCE_ONLY, check_dependencies
+
+    monkeypatch.setattr(sys, "frozen", True, raising=False)
+    assert not SOURCE_ONLY & {result.name for result in check_dependencies()}

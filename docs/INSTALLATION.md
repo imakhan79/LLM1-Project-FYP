@@ -34,6 +34,7 @@ The result is the folder `dist/MeetMindAI` (about 500 MB). Keep `MeetMindAI.exe`
 - Put `.env.local` beside the `.exe`. Never give other people a copy with your `.env.local`
   or `private` folder.
 - FFmpeg must be installed on the computer.
+- The research commands are not in the `.exe`. Run them from the source code.
 - The first transcription downloads the Whisper model, which needs internet.
 - The file is not digitally signed, so Windows SmartScreen can show a warning.
 

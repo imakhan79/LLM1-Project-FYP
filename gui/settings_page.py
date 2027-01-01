@@ -6,7 +6,7 @@ from PySide6.QtWidgets import QComboBox, QFormLayout
 
 from gui.context import AppContext
 from gui.widgets import Page, button, card, fill, label, row, table
-from scripts.diagnose import collect_results
+from scripts.diagnose import CheckResult, Status, collect_results
 
 
 class SettingsPage(Page):
@@ -54,5 +54,10 @@ class SettingsPage(Page):
         """Run the same checks as scripts.diagnose."""
         self.context.run(
             "Checking the system", lambda _: collect_results(),
-            lambda results: fill(self.results,
-                                 [[r.name, r.status.value, r.detail] for r in results]))
+            self._show_results)
+
+    def _show_results(self, results: list[CheckResult]) -> None:
+        """Show problems first, because the table is longer than the screen."""
+        order = [Status.FAIL, Status.WARN, Status.OK]
+        results = sorted(results, key=lambda r: order.index(r.status))
+        fill(self.results, [[r.name, r.status.value, r.detail] for r in results])
