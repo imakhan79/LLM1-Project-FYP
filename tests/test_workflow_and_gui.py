@@ -8,6 +8,7 @@ from pathlib import Path
 import numpy as np
 import pytest
 import soundfile
+from PySide6.QtCore import QItemSelectionModel
 from PySide6.QtWidgets import QApplication
 
 from ai.schemas import Claim
@@ -246,3 +247,10 @@ def test_dictionary_edit_is_validated_and_saved(window: MainWindow) -> None:
     page.table.item(before, 2).setText("relays, ریلے")
     assert page.save()
     assert load_dictionary(window.context.dictionary_path)[-1].aliases == ("Relay", "relays", "ریلے")
+
+
+def test_selecting_a_sidebar_item_opens_its_page(window: MainWindow) -> None:
+    """Screen readers change the selection without changing the current row."""
+    index = window.sidebar.model().index(window.sidebar.count() - 1, 0)
+    window.sidebar.selectionModel().select(index, QItemSelectionModel.ClearAndSelect)
+    assert window.stack.currentWidget() is window.pages["settings"]

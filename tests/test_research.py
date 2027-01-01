@@ -1,6 +1,7 @@
 """Tests for research code. All data here is artificial and only checks the arithmetic."""
 
 import json
+import shutil
 from pathlib import Path
 
 import numpy as np
@@ -21,6 +22,7 @@ from research.metrics import (
 )
 from speech.timestamps import Segment
 
+needs_ffmpeg = pytest.mark.skipif(shutil.which("ffmpeg") is None, reason="FFmpeg missing")
 KEYWORDS = load_dictionary()
 TRANSCRIPT = " ".join(s.text for s in DEMO_SEGMENTS)
 
@@ -124,6 +126,7 @@ def run_fake(tmp_path: Path, provider) -> Path:
                        tmp_path / "out", say=lambda _: None)
 
 
+@needs_ffmpeg
 def test_methods_receive_only_their_own_inputs(tmp_path: Path) -> None:
     add_meeting(tmp_path / "data")
     provider = FakeProvider()
@@ -138,6 +141,7 @@ def test_methods_receive_only_their_own_inputs(tmp_path: Path) -> None:
     assert all(t == transcripts[0] for t in transcripts)
 
 
+@needs_ffmpeg
 def test_review_is_blind_and_scores_are_correct(tmp_path: Path) -> None:
     add_meeting(tmp_path / "data")
     folder = run_fake(tmp_path, FakeProvider())
@@ -174,6 +178,7 @@ def test_review_is_blind_and_scores_are_correct(tmp_path: Path) -> None:
         score_methods(folder, KEYWORDS)
 
 
+@needs_ffmpeg
 def test_incomplete_meetings_are_excluded(tmp_path: Path) -> None:
     add_meeting(tmp_path / "data")
     folder = run_fake(tmp_path, FakeProvider(fail_general=True))
@@ -192,6 +197,7 @@ def test_cloud_consent_and_demo_rules(tmp_path: Path) -> None:
         run_fake(tmp_path, DemoProvider())
 
 
+@needs_ffmpeg
 def test_whisper_comparison(tmp_path: Path) -> None:
     add_meeting(tmp_path / "data")
     add_meeting(tmp_path / "data", meeting_id="m2", environment="noisy",

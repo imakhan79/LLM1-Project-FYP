@@ -1,0 +1,4 @@
+# Only the project website is deployed. The desktop app cannot run on Vercel.
+/*
+!/website
+!/vercel.json

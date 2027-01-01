@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MeetMind AI: Urdu-English meeting minutes</title>
+<meta name="description" content="A Windows desktop app that turns Urdu-English meetings into minutes with evidence.">
+<style>
+:root { --ink:#1e1b4b; --text:#334155; --accent:#4f46e5; --line:#e2e8f0; --bg:#f8fafc; }
+* { box-sizing:border-box; }
+body { margin:0; font:17px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); }
+header { background:var(--ink); color:#fff; }
+.wrap { max-width:1040px; margin:0 auto; padding:0 24px; }
+header .wrap { padding-top:64px; padding-bottom:64px; }
+h1 { font-size:clamp(30px,5vw,46px); line-height:1.15; margin:0 0 16px; max-width:18em; }
+header p { max-width:38em; margin:0 0 28px; color:#e0e7ff; }
+h2 { color:var(--ink); margin:56px 0 16px; font-size:26px; }
+a { color:var(--accent); }
+.button { display:inline-block; background:#fff; color:var(--ink); padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; }
+a:focus-visible { outline:3px solid #a5b4fc; outline-offset:3px; }
+ol,ul { padding-left:1.3em; max-width:42em; } li { margin:8px 0; }
+figure { margin:0 0 32px; } img { width:100%; height:auto; border:1px solid var(--line); border-radius:10px; display:block; }
+figcaption { font-size:15px; margin-top:8px; }
+pre { background:var(--ink); color:#e0e7ff; padding:18px; border-radius:10px; overflow-x:auto; font-size:15px; }
+footer { border-top:1px solid var(--line); margin-top:64px; padding:24px 0; font-size:15px; }
+</style>
+</head>
+<body>
+<header><div class="wrap">
+<h1>Meeting minutes from Urdu-English conversations</h1>
+<p>MeetMind AI is a Windows desktop app. It transcribes a recording, finds important words with a keyword dictionary, and drafts minutes that link to the words they came from.</p>
+<a class="button" href="https://github.com/imakhan79/LLM1-Project-FYP">View the code on GitHub</a>
+</div></header>
+<main class="wrap">
+<h2>How it works</h2>
+<ol>
+<li>Record a meeting or open an audio or video file.</li>
+<li>Filter the audio and see its waveform and spectrum.</li>
+<li>Faster-Whisper writes the transcript on your computer.</li>
+<li>The dictionary marks names, deadlines, conditions and negations.</li>
+<li>An AI model drafts the minutes. You check each item against its evidence.</li>
+<li>Approve the minutes, then export a PDF or prepare an email draft.</li>
+</ol>
+<h2>Screens</h2>
+<figure><img src="summary.png" width="1860" height="1079" alt="AI summary screen with the transcript on the left and minutes with evidence times on the right"><figcaption>Each item shows when it was said. This is built-in sample data, not a real meeting.</figcaption></figure>
+<figure><img src="pdf.png" width="1860" height="1079" loading="lazy" alt="PDF and sharing screen with a preview of draft minutes"><figcaption>Nothing can be shared until the minutes are approved. Sample data.</figcaption></figure>
+<h2>Install on Windows</h2>
+<pre>git clone https://github.com/imakhan79/LLM1-Project-FYP.git
+cd LLM1-Project-FYP
+py -3.11 -m venv .venv
+source .venv/Scripts/activate
+python -m pip install -r requirements.txt
+python main.py</pre>
+<p>Use Git Bash. Python 3.11 and FFmpeg are required. See the <a href="https://github.com/imakhan79/LLM1-Project-FYP/blob/main/docs/INSTALLATION.md">installation guide</a>.</p>
+<h2>Project status</h2>
+<ul>
+<li>This is a student final year project, still in development.</li>
+<li>Accuracy on real Urdu-English meetings has not been measured yet, so no results are shown.</li>
+<li>Recordings stay on the computer. Transcript text goes to a cloud AI service only after the user agrees.</li>
+</ul>
+</main>
+<footer><div class="wrap">Final year project, Electrical Engineering. LLM-Based Speech Summarization Using Keyword Dictionary for Urdu-English Conversations.</div></footer>
+</body>
+</html>

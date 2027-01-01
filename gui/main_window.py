@@ -62,6 +62,7 @@ class MainWindow(QMainWindow):
             self.stack.addWidget(self.pages[key])
             self.sidebar.addItem(QListWidgetItem(icon(code), name))
         self.sidebar.currentRowChanged.connect(self._show_page)
+        self.sidebar.itemSelectionChanged.connect(self._follow_selection)
 
         side = QWidget()
         side.setFixedWidth(220)
@@ -100,6 +101,11 @@ class MainWindow(QMainWindow):
     def go(self, key: str) -> None:
         """Open a page by its key."""
         self.sidebar.setCurrentRow([page[0] for page in PAGES].index(key))
+
+    def _follow_selection(self) -> None:
+        """Open the selected page when a screen reader selects it directly."""
+        for index in self.sidebar.selectedIndexes():
+            self.sidebar.setCurrentRow(index.row())
 
     def _show_page(self, index: int) -> None:
         self.stack.setCurrentIndex(index)

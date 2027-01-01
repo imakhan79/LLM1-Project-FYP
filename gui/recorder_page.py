@@ -147,6 +147,9 @@ class RecorderPage(_CreatePage):
         self._show_state()
         if self.recorder.overflowed:
             self.context.notify("The computer was too slow and some audio was lost.", True)
+        elif self.recorder.nearly_silent:
+            self.context.notify("Almost no sound was recorded. Choose another microphone, check "
+                                "that it is not muted, and record again.", True)
 
     def play(self) -> None:
         """Play the recording."""

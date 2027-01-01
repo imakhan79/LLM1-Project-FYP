@@ -18,6 +18,25 @@ python -m pip install -r requirements.txt
 python -m scripts.diagnose
 ```
 
+## Windows .exe
+
+```bash
+python -m pip install -r requirements-dev.txt
+python -m PyInstaller --noconfirm meetmind.spec
+```
+
+The result is the folder `dist/MeetMindAI` (about 500 MB). Keep `MeetMindAI.exe` and
+`_internal` together.
+
+- **Copy the folder out of `dist` before using it**, for example to `C:\MeetMindAI`. A new
+  build deletes everything in `dist/MeetMindAI`, including meetings saved there.
+- Do not put it in `Program Files`, because the app saves `private/` beside the `.exe`.
+- Put `.env.local` beside the `.exe`. Never give other people a copy with your `.env.local`
+  or `private` folder.
+- FFmpeg must be installed on the computer.
+- The first transcription downloads the Whisper model, which needs internet.
+- The file is not digitally signed, so Windows SmartScreen can show a warning.
+
 ## Common errors (Roman Urdu)
 
 | Error | Matlab aur hal |

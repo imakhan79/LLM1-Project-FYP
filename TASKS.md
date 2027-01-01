@@ -47,7 +47,8 @@ Status: [x] done and tested, [~] in progress, [ ] not started
   - [ ] Real dataset and results
 - [~] **Phase 12: Testing and packaging**
   - [x] PyInstaller build file
-  - [ ] Windows .exe built and tested
+  - [x] Windows .exe built and run on this PC: window, demo, PDF preview, Whisper
+  - [ ] .exe system check result, and .exe on a second PC without Python
 - [ ] **Documentation** (written alongside each phase)
 
 ## Needs the student

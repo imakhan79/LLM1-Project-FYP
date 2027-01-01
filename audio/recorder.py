@@ -62,6 +62,7 @@ class Recorder:
         self.sample_rate = SAMPLE_RATE
         self.overflowed = False
         self._level = 0.0
+        self._loudest = 0.0
         self._frames = 0
         self._waveform = np.zeros(0, dtype=np.float32)
         self._queue: queue.Queue[np.ndarray | None] = queue.Queue()
@@ -79,6 +80,11 @@ class Recorder:
     def level_dbfs(self) -> float:
         """RMS level of the latest block. Silence is -120."""
         return max(-120.0, 20 * float(np.log10(self._level + 1e-9)))
+
+    @property
+    def nearly_silent(self) -> bool:
+        """Return True if no block was louder than -50 dBFS, far below normal speech."""
+        return self._loudest < 10 ** (-50 / 20)
 
     @property
     def waveform(self) -> np.ndarray:
@@ -103,6 +109,7 @@ class Recorder:
             raise RecordingError(f"Cannot start recording: {error}") from error
 
         self._path, self._frames, self._level = path, 0, 0.0
+        self._loudest = 0.0
         self._waveform = np.zeros(0, dtype=np.float32)
         self._write_error, self.overflowed = None, False
         self._queue = queue.Queue()
@@ -164,6 +171,7 @@ class Recorder:
             self.overflowed = True
         samples = data[:, 0].copy()
         self._level = float(np.sqrt(np.mean(samples**2)))
+        self._loudest = max(self._loudest, self._level)
         keep = self.WAVEFORM_SECONDS * self.sample_rate
         self._waveform = np.concatenate((self._waveform, samples))[-keep:]
         if self.state is RecorderState.RECORDING:

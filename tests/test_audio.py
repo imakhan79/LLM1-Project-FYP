@@ -164,3 +164,11 @@ def test_invalid_recorder_transitions() -> None:
     for action in (Recorder().pause, Recorder().resume, Recorder().stop):
         with pytest.raises(RecordingError):
             action()
+
+
+@pytest.mark.parametrize(("amplitude", "silent"), [(0.0002, True), (0.1, False)])
+def test_silent_recording_is_detected(amplitude: float, silent: bool) -> None:
+    recorder = Recorder()
+    recorder._on_audio(np.full((1600, 1), amplitude, dtype="float32"), 1600, None,
+                       SimpleNamespace(input_overflow=False))
+    assert recorder.nearly_silent is silent
