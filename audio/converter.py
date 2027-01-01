@@ -37,7 +37,8 @@ def convert_to_wav(source: Path, destination: Path) -> Path:
         "-vn", "-ac", "1", "-ar", str(SAMPLE_RATE), "-c:a", "pcm_s16le", str(destination),
     ]
     result = subprocess.run(
-        command, capture_output=True, text=True, encoding="utf-8", errors="replace"
+        command, capture_output=True, text=True, encoding="utf-8", errors="replace",
+        creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
     )
     if result.returncode != 0:
         destination.unlink(missing_ok=True)

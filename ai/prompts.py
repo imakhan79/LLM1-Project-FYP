@@ -33,6 +33,16 @@ belongs in suggestions.
 - keyword_mentions show that a term was spoken. They do not prove a decision or \
 a commitment."""
 
+# Method A of the research comparison: no project-specific rules.
+GENERAL_PROMPT = (
+    "Summarize this meeting transcript in English. The user message is JSON data."
+)
+
+REVISE_INSTRUCTION = (
+    "Revise draft_minutes using the transcript. Automatic checks raised the warnings "
+    "listed. They can be wrong, so change only what the transcript shows to be wrong."
+)
+
 RECONCILE_INSTRUCTION = (
     "partial_minutes cover overlapping, chronological parts of one meeting. Merge "
     "them, remove duplicates, and let later corrections and decisions replace "
@@ -71,6 +81,21 @@ def build_reconcile_prompt(
             "task": RECONCILE_INSTRUCTION,
             "partial_minutes": [partial.model_dump() for partial in partials],
             "cited_segments": _segment_data(cited_segments),
+        },
+        ensure_ascii=False,
+    )
+
+
+def build_revision_prompt(
+    minutes: MeetingSummary, warnings: Sequence[str], segments: Sequence[Segment]
+) -> str:
+    """Serialize draft minutes with verifier warnings for one revision."""
+    return json.dumps(
+        {
+            "task": REVISE_INSTRUCTION,
+            "draft_minutes": minutes.model_dump(),
+            "warnings": list(warnings),
+            "transcript": _segment_data(segments),
         },
         ensure_ascii=False,
     )

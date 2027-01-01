@@ -40,8 +40,14 @@ Status: [x] done and tested, [~] in progress, [ ] not started
   - [x] PDF, preview, approval, email draft, WhatsApp link, local sharing log
   - [ ] Draft opened in a real email program, real WhatsApp chat
   - [ ] Approvals and sharing logs copied to Supabase (stored locally for now)
-- [ ] **Phase 11: Research and evaluation**
-- [ ] **Phase 12: Testing and packaging**
+- [~] **Phase 11: Research and evaluation**
+  - [x] Methods A-D, metrics, blind review sheets, CSV, graphs, held-out split
+  - [x] Whisper experiment run on synthetic speech (code check only, not a result)
+  - [ ] Live Claude or Ollama comparison
+  - [ ] Real dataset and results
+- [~] **Phase 12: Testing and packaging**
+  - [x] PyInstaller build file
+  - [ ] Windows .exe built and tested
 - [ ] **Documentation** (written alongside each phase)
 
 ## Needs the student

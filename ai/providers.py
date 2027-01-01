@@ -23,7 +23,7 @@ class SummaryProvider(Protocol):
     model: str
     is_cloud: bool
 
-    def generate(self, prompt: str) -> MeetingSummary:
+    def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> MeetingSummary:
         """Return validated minutes for a serialized prompt."""
         ...
 
@@ -40,7 +40,7 @@ class ClaudeProvider:
         self.model = model
         self._client = anthropic.Anthropic(api_key=api_key)
 
-    def generate(self, prompt: str) -> MeetingSummary:
+    def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> MeetingSummary:
         """Request structured output and translate SDK errors."""
         import anthropic
 
@@ -50,7 +50,7 @@ class ClaudeProvider:
             response = self._client.beta.messages.parse(
                 model=self.model,
                 max_tokens=16000,
-                system=SYSTEM_PROMPT,
+                system=system,
                 messages=[{"role": "user", "content": prompt}],
                 output_config={"effort": "medium"},
                 output_format=MeetingSummary,
@@ -88,7 +88,7 @@ class OllamaProvider:
         self.is_cloud = urlparse(base_url).hostname not in {"localhost", "127.0.0.1", "::1"}
         self._client = ollama.Client(host=base_url)
 
-    def generate(self, prompt: str) -> MeetingSummary:
+    def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> MeetingSummary:
         """Request output constrained to the JSON schema."""
         import ollama
 
@@ -96,7 +96,7 @@ class OllamaProvider:
             response = self._client.chat(
                 model=self.model,
                 messages=[
-                    {"role": "system", "content": SYSTEM_PROMPT},
+                    {"role": "system", "content": system},
                     {"role": "user", "content": prompt},
                 ],
                 format=MeetingSummary.model_json_schema(),
@@ -126,7 +126,7 @@ class DemoProvider:
     model = "SAMPLE DATA"
     is_cloud = False
 
-    def generate(self, prompt: str) -> MeetingSummary:
+    def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> MeetingSummary:
         """Return the sample, refusing any transcript it was not written for."""
         from ai.prompts import _segment_data
         import json

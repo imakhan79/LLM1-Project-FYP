@@ -263,7 +263,8 @@ def build_parser() -> argparse.ArgumentParser:
 def main() -> int:
     """Run the application and show expected errors without a traceback."""
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(encoding="utf-8")
+        if stream is not None:  # The windowed .exe has no console.
+            stream.reconfigure(encoding="utf-8")
     try:
         args = build_parser().parse_args()
         if args.command is None:

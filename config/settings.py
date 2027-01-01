@@ -3,13 +3,18 @@
 from __future__ import annotations
 
 import os
+import sys
 from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Mapping
 
 from dotenv import dotenv_values
 
-PROJECT_ROOT: Path = Path(__file__).resolve().parent.parent
+# The packaged application keeps .env.local and private/ beside the .exe file.
+PROJECT_ROOT: Path = (
+    Path(sys.executable).resolve().parent if getattr(sys, "frozen", False)
+    else Path(__file__).resolve().parent.parent
+)
 PRIVATE_DIR: Path = PROJECT_ROOT / "private"
 REPORTS_DIR: Path = PROJECT_ROOT / "reports"
 

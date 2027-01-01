@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from typing import Sequence
 
-from ai.prompts import build_reconcile_prompt, build_summary_prompt
+from ai.prompts import SYSTEM_PROMPT, build_reconcile_prompt, build_summary_prompt
 from ai.providers import SummaryProvider
 from ai.schemas import MeetingSummary
 from dictionary.context_extractor import extract_context
@@ -47,11 +47,14 @@ class Summarizer:
     """Coordinate consent, chunking and reconciliation."""
 
     def __init__(
-        self, provider: SummaryProvider, max_chars: int = 24_000, overlap: int = 4
+        self, provider: SummaryProvider, max_chars: int = 24_000, overlap: int = 4,
+        system: str = SYSTEM_PROMPT, use_context: bool = True,
     ) -> None:
         self.provider = provider
         self.max_chars = max_chars
         self.overlap = overlap
+        self.system = system
+        self.use_context = use_context
 
     def summarize(
         self,
@@ -74,12 +77,14 @@ class Summarizer:
         for chunk in split_into_chunks(segments, self.max_chars, self.overlap):
             ids = {segment.id for segment in chunk}
             chunk_matches = [match for match in matches if match.segment_id in ids]
-            context = extract_context(chunk, chunk_matches)
+            context = extract_context(chunk, chunk_matches) if self.use_context else None
             partials.append(
-                self.provider.generate(build_summary_prompt(chunk, chunk_matches, context))
+                self.provider.generate(
+                    build_summary_prompt(chunk, chunk_matches, context), self.system
+                )
             )
         if len(partials) == 1:
             return partials[0]
         cited = set().union(*(cited_ids(partial) for partial in partials))
         sources = [segment for segment in segments if segment.id in cited]
-        return self.provider.generate(build_reconcile_prompt(partials, sources))
+        return self.provider.generate(build_reconcile_prompt(partials, sources), self.system)

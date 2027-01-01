@@ -36,7 +36,7 @@ class RecordingProvider:
     def __init__(self, is_cloud: bool = False) -> None:
         self.is_cloud, self.prompts = is_cloud, []
 
-    def generate(self, prompt: str) -> MeetingSummary:
+    def generate(self, prompt: str, system: str = "") -> MeetingSummary:
         self.prompts.append(prompt)
         return minutes()
 

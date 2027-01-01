@@ -59,6 +59,8 @@ def check_python() -> list[CheckResult]:
     """Require Python 3.11, the version the project is pinned to."""
     version = ".".join(map(str, sys.version_info[:3]))
     status = Status.OK if sys.version_info[:2] == (3, 11) else Status.FAIL
+    if getattr(sys, "frozen", False):
+        return [CheckResult("Python", status, f"{version} (packaged)")]
     in_venv = sys.prefix != sys.base_prefix
     return [
         CheckResult("Python", status, f"{version} (3.11 required)"),
@@ -91,7 +93,8 @@ def check_ffmpeg() -> list[CheckResult]:
         return [CheckResult("FFmpeg", Status.FAIL, "not on PATH; restart the terminal")]
     try:
         output = subprocess.run(
-            [path, "-version"], capture_output=True, text=True, timeout=20, check=True
+            [path, "-version"], capture_output=True, text=True, timeout=20, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout
     except (OSError, subprocess.SubprocessError) as error:
         return [CheckResult("FFmpeg", Status.FAIL, str(error))]
