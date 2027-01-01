@@ -53,6 +53,10 @@ Status: [x] done and tested, [~] in progress, [ ] not started
   - [x] 10-minute synthetic English audio transcribed
   - [x] App icon and demo files (synthetic English speech)
   - [ ] .exe on a second PC without Python
+- [~] **Browser version** (website home page, no installation)
+  - [x] Record, upload, 80 Hz filter, graphs, Whisper, keywords, manual minutes, approval,
+        PDF, email and WhatsApp drafts, saved meetings (tested in Edge with synthetic English)
+  - [ ] Real Urdu-English speech, phones, other browsers
 - [x] **Documentation**, including engineering concepts in Roman Urdu
 
 ## Needs the student

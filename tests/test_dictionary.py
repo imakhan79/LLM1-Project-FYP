@@ -63,3 +63,14 @@ def test_context_includes_neighbours() -> None:
     segments = [Segment(i, i, i + 1, text) for i, text in enumerate(texts, 1)]
     matches = KeywordMatcher(load_dictionary()).match(segments)
     assert extract_context(segments, matches) == {"Printed Circuit Board": [2, 3, 4]}
+
+
+def test_website_uses_the_same_dictionary() -> None:
+    """website/keywords.json is a copy for the browser version."""
+    import json
+    from pathlib import Path
+
+    path = Path(__file__).parent.parent / "website" / "keywords.json"
+    copy = json.loads(path.read_text(encoding="utf-8"))
+    assert copy == [{"name": k.canonical, "aliases": list(k.aliases), "category": k.category}
+                    for k in load_dictionary()]

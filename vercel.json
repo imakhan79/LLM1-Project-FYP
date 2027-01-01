@@ -3,5 +3,20 @@
   "framework": null,
   "installCommand": "",
   "buildCommand": "",
-  "outputDirectory": "website"
+  "outputDirectory": "website",
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "Cross-Origin-Opener-Policy",
+          "value": "same-origin"
+        },
+        {
+          "key": "Cross-Origin-Embedder-Policy",
+          "value": "credentialless"
+        }
+      ]
+    }
+  ]
 }

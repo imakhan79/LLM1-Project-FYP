@@ -1,0 +1,287 @@
+[
+ {
+  "name": "Printed Circuit Board",
+  "aliases": [
+   "PCB",
+   "P C B",
+   "پی سی بی",
+   "printed circuit board"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Microcontroller",
+  "aliases": [
+   "Microcontroller",
+   "micro controller",
+   "مائیکرو کنٹرولر"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Sensor",
+  "aliases": [
+   "Sensor",
+   "sensors",
+   "سینسر"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Power Supply",
+  "aliases": [
+   "Power Supply",
+   "پاور سپلائی"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Circuit",
+  "aliases": [
+   "Circuit",
+   "circuits",
+   "سرکٹ"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Firmware",
+  "aliases": [
+   "Firmware",
+   "فرم ویئر"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Simulation",
+  "aliases": [
+   "Simulation",
+   "سمولیشن"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Testing",
+  "aliases": [
+   "Testing",
+   "test",
+   "ٹیسٹنگ",
+   "ٹیسٹ"
+  ],
+  "category": "technical"
+ },
+ {
+  "name": "Final Year Project",
+  "aliases": [
+   "FYP",
+   "F Y P",
+   "ایف وائی پی",
+   "final year project"
+  ],
+  "category": "abbreviation"
+ },
+ {
+  "name": "Ahmed",
+  "aliases": [
+   "Ahmed",
+   "Ahmad",
+   "احمد"
+  ],
+  "category": "name"
+ },
+ {
+  "name": "Sara",
+  "aliases": [
+   "Sara",
+   "Sarah",
+   "سارہ"
+  ],
+  "category": "name"
+ },
+ {
+  "name": "Deadline",
+  "aliases": [
+   "Deadline",
+   "last date",
+   "aakhri tareekh",
+   "akhri tareekh",
+   "آخری تاریخ",
+   "ڈیڈ لائن"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Monday",
+  "aliases": [
+   "Monday",
+   "peer",
+   "somwar",
+   "پیر",
+   "سوموار",
+   "منڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Tuesday",
+  "aliases": [
+   "Tuesday",
+   "mangal",
+   "منگل",
+   "ٹیوزڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Wednesday",
+  "aliases": [
+   "Wednesday",
+   "budh",
+   "بدھ",
+   "ویڈنسڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Thursday",
+  "aliases": [
+   "Thursday",
+   "jumerat",
+   "jumeraat",
+   "جمعرات",
+   "تھرسڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Friday",
+  "aliases": [
+   "Friday",
+   "juma",
+   "jumma",
+   "جمعہ",
+   "فرائیڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Saturday",
+  "aliases": [
+   "Saturday",
+   "hafta",
+   "ہفتہ",
+   "سیٹرڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Sunday",
+  "aliases": [
+   "Sunday",
+   "itwar",
+   "اتوار",
+   "سنڈے"
+  ],
+  "category": "deadline"
+ },
+ {
+  "name": "Approval",
+  "aliases": [
+   "Approval",
+   "approval",
+   "approve",
+   "manzoori",
+   "منظوری",
+   "اپروول"
+  ],
+  "category": "condition"
+ },
+ {
+  "name": "After",
+  "aliases": [
+   "After",
+   "ke baad",
+   "kay baad",
+   "کے بعد"
+  ],
+  "category": "condition"
+ },
+ {
+  "name": "If",
+  "aliases": [
+   "If",
+   "agar",
+   "اگر"
+  ],
+  "category": "condition"
+ },
+ {
+  "name": "Complete",
+  "aliases": [
+   "Complete",
+   "mukammal",
+   "مکمل"
+  ],
+  "category": "action"
+ },
+ {
+  "name": "Send",
+  "aliases": [
+   "Send",
+   "bhejna",
+   "bhejni",
+   "bhej dena",
+   "بھیجنا",
+   "بھیجنی"
+  ],
+  "category": "action"
+ },
+ {
+  "name": "Decided",
+  "aliases": [
+   "Decided",
+   "final",
+   "faisla",
+   "tay hua",
+   "فیصلہ"
+  ],
+  "category": "decision"
+ },
+ {
+  "name": "Not",
+  "aliases": [
+   "Not",
+   "nahi",
+   "nahin",
+   "mat",
+   "نہیں",
+   "مت"
+  ],
+  "category": "negation"
+ },
+ {
+  "name": "Correction",
+  "aliases": [
+   "Correction",
+   "balke",
+   "balkay",
+   "sorry",
+   "I mean",
+   "بلکہ"
+  ],
+  "category": "correction"
+ },
+ {
+  "name": "Suggestion",
+  "aliases": [
+   "Suggestion",
+   "we could",
+   "shayad",
+   "mashwara",
+   "maybe",
+   "شاید",
+   "مشورہ"
+  ],
+  "category": "suggestion"
+ }
+]
