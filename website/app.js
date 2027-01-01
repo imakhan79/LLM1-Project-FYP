@@ -254,7 +254,7 @@ function check() {
   share(blocks().length > 0);
 }
 
-// The server holds the Claude key. The access code stops visitors from spending its credits.
+// The server holds the Claude key and limits how many drafts a visitor can ask for.
 const askSay = (text, error = false) => { $("askNote").textContent = text; $("askNote").classList.toggle("error", error); };
 $("askForm").onsubmit = async event => {
   event.preventDefault();
@@ -265,7 +265,7 @@ $("askForm").onsubmit = async event => {
   asking = true; check(); askSay("Claude is writing the minutes. This can take a few minutes. Keep this page open.");
   try {
     const response = await fetch("/api/minutes", {
-      method: "POST", headers: { "Content-Type": "application/json", "X-Access-Code": encodeURIComponent($("code").value.trim()) },
+      method: "POST", headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ consent: true, lines: sent.map(({ start, text }) => ({ start, text })), keywords: keywords.map(({ name, aliases, category }) => ({ name, aliases, category })) }),
     });
     const data = await response.json().catch(() => ({ error: "The server took too long or failed. Try again." }));

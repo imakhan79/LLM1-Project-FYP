@@ -56,7 +56,7 @@ Status: [x] done and tested, [~] in progress, [ ] not started
 - [~] **Browser version** (website home page, no installation)
   - [x] Record, upload, 80 Hz filter, graphs, Whisper, keywords, manual minutes, approval,
         PDF, email and WhatsApp drafts, saved meetings (tested in Edge with synthetic English)
-  - [x] AI minutes through a server function with an access code (tested with a fake Claude server)
+  - [x] AI minutes through a server function with rate limits (tested with a fake Claude server)
   - [ ] AI minutes with a real key (owner adds it in Vercel, see docs/ONLINE_AI_SETUP.md)
   - [ ] Real Urdu-English speech, phones, other browsers
 - [x] **Documentation**, including engineering concepts in Roman Urdu

@@ -1,18 +1,18 @@
 """Vercel function that writes AI minutes for the browser version.
 
-The Anthropic key stays on the server. Every request needs the access code, so
-visitors cannot spend the owner's API credits. Transcripts are not stored here.
+The Anthropic key stays on the server. Anyone can ask for a draft, which spends
+the owner's API credits, so size and rate limits apply. Transcripts are not stored.
 """
 
 from __future__ import annotations
 
-import hmac
 import json
 import os
 import sys
+import threading
+import time
 from http.server import BaseHTTPRequestHandler
 from pathlib import Path
-from urllib.parse import unquote
 
 sys.path.insert(0, str(Path(__file__).resolve().parent.parent))
 
@@ -27,8 +27,7 @@ from dictionary.matcher import DictionaryError, KeywordMatcher, parse_dictionary
 from speech.timestamps import Segment, TranscriptError, validate_segments  # noqa: E402
 
 MAX_BODY_BYTES = 400_000
-MAX_TRANSCRIPT_CHARS = 60_000
-MIN_CODE_LENGTH = 12
+MAX_TRANSCRIPT_CHARS = 40_000
 TIMEOUT_SECONDS = 240.0  # Below the 300 second limit in vercel.json.
 
 
@@ -55,28 +54,36 @@ class MinutesRequest(BaseModel):
     consent: bool = False
 
 
-def setup_problems() -> list[str]:
-    """Say what the owner still has to set, without revealing any value."""
-    problems = []
-    if not os.environ.get("ANTHROPIC_API_KEY", "").strip():
-        problems.append("ANTHROPIC_API_KEY is empty")
-    code = os.environ.get("MEETMIND_ACCESS_CODE", "").strip()
-    if not code:
-        problems.append("MEETMIND_ACCESS_CODE is empty")
-    elif len(code) < MIN_CODE_LENGTH:
-        problems.append(f"MEETMIND_ACCESS_CODE needs at least {MIN_CODE_LENGTH} characters")
-    return problems
-
-
 def is_ready() -> bool:
-    """True when the owner has set both the API key and a long enough code."""
-    return not setup_problems()
+    """True when the owner has set the API key."""
+    return bool(os.environ.get("ANTHROPIC_API_KEY", "").strip())
 
 
-def code_is_correct(code: str) -> bool:
-    """Compare the access code without leaking its content through timing."""
-    expected = os.environ.get("MEETMIND_ACCESS_CODE", "").strip()
-    return is_ready() and hmac.compare_digest(code.strip().encode(), expected.encode())
+class RateLimiter:
+    """Limit drafts per visitor and in total for the last hour.
+
+    The counts live in the memory of one server instance, so they slow down
+    misuse but are not a hard limit. The spend limit in the Claude Console is.
+    """
+
+    def __init__(self, per_visitor: int = 5, total: int = 30, window: float = 3600.0) -> None:
+        self.per_visitor, self.total, self.window = per_visitor, total, window
+        self._calls: list[tuple[float, str]] = []
+        self._lock = threading.Lock()
+
+    def allow(self, visitor: str) -> bool:
+        """Count one draft, or return False when a limit is reached."""
+        now = time.monotonic()
+        with self._lock:
+            self._calls = [call for call in self._calls if now - call[0] < self.window]
+            mine = sum(1 for _, name in self._calls if name == visitor)
+            if mine >= self.per_visitor or len(self._calls) >= self.total:
+                return False
+            self._calls.append((now, visitor))
+            return True
+
+
+limiter = RateLimiter()
 
 
 def create_claude() -> SummaryProvider:
@@ -132,11 +139,10 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801 - Vercel requires this name
 
     def do_GET(self) -> None:  # noqa: N802
         """Report readiness without revealing any configuration value."""
-        problems = setup_problems()
-        self._reply(200, {"ready": not problems, "problems": problems})
+        self._reply(200, {"ready": is_ready()})
 
     def do_POST(self) -> None:  # noqa: N802
-        """Check the size, the code and the data, then call Claude."""
+        """Check the size, the origin, the data and the limits, then call Claude."""
         try:
             length = int(self.headers.get("Content-Length", ""))
         except ValueError:
@@ -146,13 +152,18 @@ class handler(BaseHTTPRequestHandler):  # noqa: N801 - Vercel requires this name
         body = self.rfile.read(length)  # Read first, or a refusal can reset the connection.
         if not is_ready():
             return self._reply(503, {"error": "AI minutes are not set up on this website yet."})
-        if not code_is_correct(unquote(self.headers.get("X-Access-Code", ""))):
-            return self._reply(401, {"error": "The access code is wrong."})
+        if self.headers.get("Sec-Fetch-Site") != "same-origin":  # Set by browsers only.
+            return self._reply(403, {"error": "Use the MeetMind AI website to write minutes."})
         try:
             request = MinutesRequest.model_validate_json(body)
             if sum(len(line.text) for line in request.lines) > MAX_TRANSCRIPT_CHARS:
                 return self._reply(
                     413, {"error": "This meeting is too long for the online version."})
+            if not request.consent:
+                raise ConsentRequiredError
+            if not limiter.allow(self.headers.get("X-Real-IP", "unknown")):
+                return self._reply(
+                    429, {"error": "Too many AI drafts in the last hour. Try again later."})
             self._reply(200, write_minutes(request, create_claude()))
         except ConsentRequiredError:
             self._reply(403, {"error": "Agree to send the text first."})

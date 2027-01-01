@@ -13,7 +13,7 @@ import api.minutes as web
 from ai.providers import ProviderError
 from ai.schemas import ActionItem, Claim, MeetingSummary
 
-CODE = "test-code-123456"
+SITE = "same-origin"
 BODY = {
     "lines": [{"start": 0, "text": "Ahmed report approval ke baad bhejna."},
               {"start": 5, "text": "Design review Tuesday, nahi Thursday."}],
@@ -45,7 +45,7 @@ class FakeClaude:
 def claude(monkeypatch: pytest.MonkeyPatch) -> FakeClaude:
     fake = FakeClaude()
     monkeypatch.setenv("ANTHROPIC_API_KEY", "not-a-real-key")
-    monkeypatch.setenv("MEETMIND_ACCESS_CODE", CODE)
+    monkeypatch.setattr(web, "limiter", web.RateLimiter())
     monkeypatch.setattr(web, "create_claude", lambda: fake)
     return fake
 
@@ -55,10 +55,10 @@ def call():
     server = ThreadingHTTPServer(("127.0.0.1", 0), web.handler)
     threading.Thread(target=server.serve_forever, daemon=True).start()
 
-    def send(method: str = "POST", body: object = BODY, code: str = CODE) -> tuple[int, dict]:
+    def send(method: str = "POST", body: object = BODY, site: str = SITE) -> tuple[int, dict]:
         connection = http.client.HTTPConnection(*server.server_address, timeout=10)
         data = json.dumps(body).encode() if method == "POST" else None
-        connection.request(method, "/api/minutes", data, {"X-Access-Code": code})
+        connection.request(method, "/api/minutes", data, {"Sec-Fetch-Site": site})
         response = connection.getresponse()
         return response.status, json.loads(response.read())
 
@@ -80,43 +80,48 @@ def test_minutes_include_evidence_and_warnings(claude: FakeClaude, call) -> None
     assert json.loads(claude.prompts[0])["keyword_mentions"][0]["term"] == "Ahmed"
 
 
-@pytest.mark.parametrize("body, code, expected", [
-    (BODY, "wrong", 401),
-    (BODY, "", 401),
-    ({**BODY, "consent": False}, CODE, 403),
-    ({**BODY, "lines": []}, CODE, 400),
-    ({**BODY, "lines": [{"start": 5, "text": "a"}, {"start": 1, "text": "b"}]}, CODE, 400),
-    ({**BODY, "keywords": [{"name": "x", "category": "unknown"}]}, CODE, 400),
-    ({**BODY, "lines": [{"start": 0, "text": "a" * 4000}] * 20}, CODE, 413),
-    ("a" * (web.MAX_BODY_BYTES + 1), CODE, 413),
-], ids=["wrong-code", "no-code", "no-consent", "no-lines", "bad-order", "bad-category",
+@pytest.mark.parametrize("body, site, expected", [
+    (BODY, "cross-site", 403),
+    (BODY, "", 403),
+    ({**BODY, "consent": False}, SITE, 403),
+    ({**BODY, "lines": []}, SITE, 400),
+    ({**BODY, "lines": [{"start": 5, "text": "a"}, {"start": 1, "text": "b"}]}, SITE, 400),
+    ({**BODY, "keywords": [{"name": "x", "category": "unknown"}]}, SITE, 400),
+    ({**BODY, "lines": [{"start": 0, "text": "a" * 4000}] * 20}, SITE, 413),
+    ("a" * (web.MAX_BODY_BYTES + 1), SITE, 413),
+], ids=["other-site", "no-browser", "no-consent", "no-lines", "bad-order", "bad-category",
         "long-text", "large-body"])
-def test_bad_requests_never_reach_claude(claude: FakeClaude, call, body, code, expected) -> None:
+def test_bad_requests_never_reach_claude(claude: FakeClaude, call, body, site, expected) -> None:
     try:
-        status, _ = call(body=body, code=code)
+        status, _ = call(body=body, site=site)
         assert status == expected
     except ConnectionError:  # Windows can reset the connection when the body is refused unread.
         assert expected == 413
     assert claude.prompts == []
 
 
-@pytest.mark.parametrize("name, value", [
-    ("ANTHROPIC_API_KEY", ""), ("MEETMIND_ACCESS_CODE", ""), ("MEETMIND_ACCESS_CODE", "short"),
-])
-def test_incomplete_setup_keeps_the_function_closed(
-    claude: FakeClaude, call, monkeypatch: pytest.MonkeyPatch, name: str, value: str
-) -> None:
-    monkeypatch.setenv(name, value)
-    status, data = call("GET")
-    assert status == 200 and data["ready"] is False
-    assert len(data["problems"]) == 1 and data["problems"][0].startswith(name)
-    assert "short" not in data["problems"][0]
-    assert call(code=value)[0] == 503
+def test_missing_key_keeps_the_function_closed(claude: FakeClaude, call, monkeypatch) -> None:
+    monkeypatch.setenv("ANTHROPIC_API_KEY", "")
+    assert call("GET") == (200, {"ready": False})
+    assert call()[0] == 503
     assert claude.prompts == []
 
 
+def test_visitor_limit_stops_extra_drafts(claude: FakeClaude, call, monkeypatch) -> None:
+    monkeypatch.setattr(web, "limiter", web.RateLimiter(per_visitor=2))
+    assert [call()[0] for _ in range(3)] == [200, 200, 429]
+    assert len(claude.prompts) == 2
+
+
+def test_total_limit_and_expiry() -> None:
+    limits = web.RateLimiter(per_visitor=5, total=2)
+    assert [limits.allow(name) for name in "abc"] == [True, True, False]
+    limits.window = 0
+    assert limits.allow("c")
+
+
 def test_ready_and_provider_error(claude: FakeClaude, call, monkeypatch) -> None:
-    assert call("GET") == (200, {"ready": True, "problems": []})
+    assert call("GET") == (200, {"ready": True})
 
     def fail(*_args: object) -> None:
         raise ProviderError("Claude rate limit reached. Try again later.")
