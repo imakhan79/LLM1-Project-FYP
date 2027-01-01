@@ -102,6 +102,10 @@ class RecorderPage(_CreatePage):
         def load() -> None:
             for device in list_microphones():
                 self.microphone.addItem(f"{device.index}: {device.name}", device.index)
+                # Stereo Mix records the computer's own sound, not speech in the room.
+                if ("stereo mix" in name.casefold() and self.microphone.currentIndex() == 0
+                        and "microphone" in device.name.casefold()):
+                    self.microphone.setCurrentIndex(self.microphone.count() - 1)
         self.context.attempt(load)
 
     def _show_state(self) -> None:

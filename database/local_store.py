@@ -123,6 +123,8 @@ class LocalStore:
         """Return meetings, newest first, and the number of unreadable ones."""
         meetings, unreadable = [], 0
         for path in self.root.glob("*/meeting.json"):
+            if path.parent.suffix == ".deleted":
+                continue
             try:
                 meetings.append(self.load(path.parent.name))
             except StoreError:
@@ -130,8 +132,13 @@ class LocalStore:
         return sorted(meetings, key=lambda m: m.created_at, reverse=True), unreadable
 
     def delete(self, meeting_id: str) -> None:
-        """Permanently delete a meeting, including its recordings."""
+        """Permanently delete a meeting, including its recordings.
+
+        Windows refuses to rename a folder that holds an open file, so renaming first
+        means that a meeting in use is kept whole instead of being half deleted.
+        """
+        folder = self.folder(meeting_id)
         try:
-            shutil.rmtree(self.folder(meeting_id))
+            shutil.rmtree(folder.rename(folder.with_name(f"{meeting_id}.deleted")))
         except OSError as error:
             raise StoreError(f"Cannot delete the meeting: {error}") from error

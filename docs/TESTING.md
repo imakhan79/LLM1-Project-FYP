@@ -18,9 +18,17 @@ Speech was computer-generated English, so this does not show accuracy on real me
 
 The speed of the 10-minute test is unknown, because the PC went to sleep during it.
 
+## Feature test on real hardware, 1 January 2027
+
+23 of 23 checks passed, run from the source code through the app's screens with a temporary
+data folder: video upload, DSP, Whisper, keywords, correction, minutes (sample data), review,
+PDF, approval, email draft, WhatsApp link, dictionary, history, microphone and system check.
+No email or message was sent. The test found and fixed one fault: a meeting could not be
+deleted after its PDF had been shown.
+
 ## Manual checks still needed
 
-- [ ] Real microphone recording and playback
+- [ ] Listen to a real recording (a 3-second microphone test had a good level)
 - [ ] Real Urdu-English speech
 - [ ] A real 10-30 minute meeting
 - [ ] The .exe on a second PC without Python

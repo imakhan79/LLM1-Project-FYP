@@ -5,6 +5,7 @@ from __future__ import annotations
 import shutil
 from pathlib import Path
 
+from PySide6.QtCore import QBuffer, QIODevice
 from PySide6.QtPdf import QPdfDocument
 from PySide6.QtPdfWidgets import QPdfView
 from PySide6.QtWidgets import QFileDialog, QLineEdit
@@ -38,6 +39,7 @@ class PdfPage(Page):
         self.log = label("", "muted")
         self.body.addWidget(self.log)
         self.document = QPdfDocument(self)
+        self._buffer = QBuffer(self)
         self.view = QPdfView(self)
         self.view.setDocument(self.document)
         self.view.setPageMode(QPdfView.PageMode.MultiPage)
@@ -73,10 +75,17 @@ class PdfPage(Page):
         self.log.setText("\n".join(
             f"{entry.created_at.astimezone():%d %b %Y, %H:%M}: {entry.channel} prepared for "
             f"{entry.recipient} (version {entry.version})" for entry in reversed(logs)))
-        self.document.close()  # Windows cannot replace a file that is open.
+        self.document.close()
+        self._buffer.close()
         if ready and self.context.attempt(lambda: generate_pdf(meeting, self.pdf)):
-            self.document.load(str(self.pdf))
+            self.context.attempt(self._load_preview)
         self._enable()
+
+    def _load_preview(self) -> None:
+        """Show the PDF from memory. Windows cannot delete or replace an open file."""
+        self._buffer.setData(self.pdf.read_bytes())
+        self._buffer.open(QIODevice.OpenModeFlag.ReadOnly)
+        self.document.load(self._buffer)
 
     def _enable(self) -> None:
         meeting, free = self.context.meeting, not self.context.busy

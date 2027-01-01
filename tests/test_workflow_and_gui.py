@@ -1,6 +1,7 @@
 """Tests for local storage, approval, sharing, PDF and the desktop interface."""
 
 import shutil
+import sys
 import time
 from email import message_from_bytes
 from pathlib import Path
@@ -18,6 +19,8 @@ from dictionary.matcher import load_dictionary
 from export.email_sender import prepare_email
 from export.pdf_generator import generate_pdf, shape_text
 from export.whatsapp_share import normalize_phone, whatsapp_link
+from audio.recorder import Microphone
+from gui import recorder_page
 from gui.context import AppContext
 from gui.main_window import PAGES, MainWindow
 from gui.summary_page import EditMinutesDialog
@@ -262,3 +265,38 @@ def test_system_check_shows_problems_first(window: MainWindow) -> None:
     page._show_results([CheckResult("a", Status.OK, ""), CheckResult("b", Status.FAIL, ""),
                         CheckResult("c", Status.WARN, "")])
     assert [page.results.item(row, 0).text() for row in range(3)] == ["b", "c", "a"]
+
+
+def test_meeting_can_be_deleted_after_its_pdf_was_shown(window: MainWindow) -> None:
+    window.pages["dashboard"].demo()
+    window.go("pdf")
+    pdf = window.pages["pdf"]
+    pdf.recipients.setText("a@example.com")
+    pdf._save_recipients()
+    pdf.approve()
+    assert pdf.document.pageCount() >= 1
+    window.go("history")
+    window.pages["history"].local_table.selectRow(0)
+    window.pages["history"].delete()
+    assert window.context.service.store.list() == ([], 0)
+
+
+def test_real_microphone_is_preferred_to_stereo_mix(window: MainWindow, monkeypatch) -> None:
+    devices = [Microphone(1, "Stereo Mix", 44_100), Microphone(2, "Microphone Array", 44_100)]
+    monkeypatch.setattr(recorder_page, "list_microphones", lambda: devices)
+    page = window.pages["record"]
+    for default, expected in (("Stereo Mix", 2), ("Headset", None)):
+        monkeypatch.setattr(recorder_page, "default_microphone_name", lambda name=default: name)
+        page.load_microphones()
+        assert page.microphone.currentData() == expected
+
+
+@pytest.mark.skipif(sys.platform != "win32", reason="Windows file locking")
+def test_meeting_in_use_is_not_half_deleted(service: MeetingService) -> None:
+    meeting = service.create_demo(KEYWORDS)
+    with open(service.store.folder(meeting.id) / "in_use.txt", "w"):
+        with pytest.raises(StoreError):
+            service.store.delete(meeting.id)
+    assert service.store.load(meeting.id) == meeting
+    service.store.delete(meeting.id)
+    assert list(service.store.root.iterdir()) == []
