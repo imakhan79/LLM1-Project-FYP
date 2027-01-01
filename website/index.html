@@ -10,7 +10,7 @@
 :root { --ink:#1e1b4b; --text:#3b4258; --muted:#5d6480; --accent:#4f46e5; --mark:#fde68a; --line:#dfe2ee; --bg:#f7f8fc; --card:#fff; }
 * { box-sizing:border-box; }
 html { scroll-behavior:smooth; }
-body { margin:0; font:17px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); }
+body { margin:0; font:18px/1.6 "Segoe UI",system-ui,sans-serif; color:var(--text); background:var(--bg); }
 .wrap { max-width:1120px; margin:0 auto; padding:0 24px; }
 a { color:var(--accent); }
 :focus-visible { outline:3px solid #818cf8; outline-offset:3px; }
@@ -32,7 +32,7 @@ nav .brand { color:#fff; font-weight:700; font-size:20px; margin-right:auto; }
 .button { display:inline-block; padding:12px 22px; border-radius:10px; font-weight:600; text-decoration:none; background:var(--mark); color:var(--ink); }
 .button.quiet { background:transparent; color:#fff; box-shadow:inset 0 0 0 1.5px #7c7fc0; }
 
-.demo { margin-top:-102px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 44px #1e1b4b24; overflow:hidden; }
+.demo { scroll-margin-top:24px; margin-top:-102px; background:var(--card); border:1px solid var(--line); border-radius:16px; box-shadow:0 18px 44px #1e1b4b24; overflow:hidden; }
 .demo-note { margin:0; padding:12px 24px; font-size:15px; color:var(--muted); border-bottom:1px solid var(--line); }
 .cols { display:grid; grid-template-columns:1fr 1fr; }
 .cols > div { padding:24px; }
@@ -48,10 +48,14 @@ mark { background:var(--mark); color:inherit; border-radius:3px; padding:0 2px; 
 
 .features { display:grid; grid-template-columns:repeat(2,1fr); gap:32px 56px; }
 .features p { margin:0; }
-.steps { list-style:none; counter-reset:s; padding:0; margin:0; border-top:1px solid var(--line); }
-.steps li { counter-increment:s; display:grid; grid-template-columns:44px 210px 1fr; gap:0 12px; padding:16px 0; border-bottom:1px solid var(--line); }
-.steps li::before { content:counter(s); color:var(--accent); font-weight:700; }
-.steps b { color:var(--ink); }
+.three { list-style:none; counter-reset:s; margin:28px 0 0; padding:0; display:grid; grid-template-columns:repeat(3,1fr); gap:24px; }
+.three li { counter-increment:s; background:var(--card); border:1px solid var(--line); border-radius:14px; padding:24px; }
+.three li::before { content:counter(s); display:grid; place-items:center; width:38px; height:38px; border-radius:50%; background:var(--mark); color:var(--ink); font-weight:700; margin-bottom:16px; }
+.three p { margin:0; }
+.second { margin-top:72px; }
+.facts { margin:20px 0 0; border-top:1px solid var(--line); }
+.facts div { display:grid; grid-template-columns:280px 1fr; gap:4px 24px; padding:18px 0; border-bottom:1px solid var(--line); }
+.facts dt { color:var(--ink); font-weight:700; } .facts dd { margin:0; max-width:40em; }
 .shots { background:#ebedf8; }
 figure { margin:0; } .shots .grid { display:grid; grid-template-columns:1fr 1fr; gap:28px; }
 img { width:100%; height:auto; display:block; border-radius:10px; border:1px solid #cfd3e8; }
@@ -61,9 +65,8 @@ pre { background:var(--ink); color:#e5e7ff; padding:20px; border-radius:12px; ov
 .status { max-width:44em; padding-left:1.2em; } .status li { margin:8px 0; }
 footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; } footer a { color:#fff; } footer p { margin:0 0 6px; }
 @media (max-width:760px) {
-  section { padding:52px 0; } .cols,.features,.shots .grid { grid-template-columns:1fr; }
+  section { padding:52px 0; } .cols,.features,.three,.facts div,.shots .grid { grid-template-columns:1fr; }
   .cols > div + div { border-left:0; border-top:1px solid var(--line); }
-  .steps li { grid-template-columns:32px 1fr; } .steps span { grid-column:2; }
   nav .brand { width:100%; } .hero { padding-top:32px; }
 }
 @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } .line { transition:none; } }
@@ -73,62 +76,56 @@ footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; }
 <div class="top"><div class="wrap">
   <nav aria-label="Main">
     <a class="brand" href="/">MeetMind AI</a>
-    <a href="#features">Features</a><a href="#how">How it works</a><a href="#screens">Screens</a><a href="#try">Demo files</a><a href="#install">Install</a>
+    <a href="#how">How it works</a><a href="#screens">Screens</a><a href="#try">Demo files</a><a href="#install">Install</a>
     <a href="https://github.com/imakhan79/LLM1-Project-FYP">GitHub</a>
   </nav>
   <div class="hero">
-    <h1>Urdu-English meetings, turned into minutes you can check</h1>
-    <p>MeetMind AI is a Windows desktop app. It transcribes your meeting, drafts the minutes, and shows the exact words behind every point.</p>
-    <div class="actions"><a class="button" href="#install">Install on Windows</a><a class="button quiet" href="https://github.com/imakhan79/LLM1-Project-FYP">View the code</a></div>
+    <h1>Record a meeting. Get written minutes.</h1>
+    <p>MeetMind AI is a Windows app for meetings in mixed Urdu and English. It writes down what was said, then lists the decisions, tasks and deadlines.</p>
+    <div class="actions"><a class="button" href="#demo">See an example</a><a class="button quiet" href="#install">Install on Windows</a></div>
   </div>
 </div></div>
 
 <main>
 <div class="wrap">
   <div class="demo" id="demo">
-    <p class="demo-note">Sample data. Select a point in the minutes to see where it was said.</p>
+    <p class="demo-note">Example with sample data. Click any point the app wrote to see the words it came from.</p>
     <div class="cols">
       <div>
-        <h3>Transcript</h3>
+        <h3>What people said</h3>
         <p class="line on" id="s1"><time>00:00</time><mark>Ahmed</mark> <mark>PCB</mark> ki <mark>testing</mark> <mark>Friday</mark> tak <mark>complete</mark> kar lena lekin report client ko <mark>approval</mark> <mark>ke baad</mark> <mark>bhejni</mark> hai.</p>
         <p class="line" id="s2"><time>00:06</time>Design review <mark>Tuesday</mark>, <mark>nahi</mark> <mark>Thursday</mark>.</p>
         <p class="line" id="s3"><time>00:09</time><mark>We could</mark> order another board.</p>
       </div>
       <div>
-        <h3>Minutes</h3>
-        <button class="item" aria-pressed="true" data-s="s1"><b>Action</b>Ahmed completes PCB testing by Friday</button>
+        <h3>What the app writes</h3>
+        <button class="item" aria-pressed="true" data-s="s1"><b>Task</b>Ahmed completes PCB testing by Friday</button>
         <button class="item" aria-pressed="false" data-s="s1"><b>Condition</b>Send the report to the client only after approval</button>
         <button class="item" aria-pressed="false" data-s="s2"><b>Decision</b>The design review is on Thursday</button>
-        <button class="item" aria-pressed="false" data-s="s3"><b>Suggestion, not a decision</b>Order another board</button>
+        <button class="item" aria-pressed="false" data-s="s3"><b>Suggestion only, not decided</b>Order another board</button>
       </div>
     </div>
   </div>
 </div>
 
-<section id="features"><div class="wrap">
-  <h2>Built for how meetings really sound</h2>
-  <p class="lead">People switch between Urdu and English in one sentence, correct themselves, and add conditions. Those details decide what the minutes should say.</p>
-  <div class="features">
-    <div><h3>Keyword dictionary</h3><p>Link different spellings of a name, deadline or technical term, and edit the list for your own team.</p></div>
-    <div><h3>Evidence for each point</h3><p>Each point links to a time in the transcript. Double-click it to hear the recording.</p></div>
-    <div><h3>Your approval comes first</h3><p>Confirm or reject each item. Sharing stays locked until you approve, and any later change cancels the approval.</p></div>
-    <div><h3>Recordings stay with you</h3><p>Speech recognition runs on your computer. Transcript text goes to a cloud AI service only if you agree.</p></div>
-  </div>
-</div></section>
-
-<section id="how" style="padding-top:0"><div class="wrap">
-  <h2>From recording to PDF</h2>
-  <ol class="steps">
-    <li><b>Record or upload</b><span>Use a microphone, or open an audio or video file.</span></li>
-    <li><b>Clean the audio</b><span>Apply a high-pass filter and noise reduction, and compare the graphs.</span></li>
-    <li><b>Transcribe</b><span>Faster-Whisper writes the text with times. Correct any wrong words.</span></li>
-    <li><b>Draft the minutes</b><span>Claude or a local Ollama model drafts them, with help from the dictionary.</span></li>
-    <li><b>Review and share</b><span>Approve, export a PDF, or open an email draft. You press send.</span></li>
+<section id="how"><div class="wrap">
+  <h2>How it works</h2>
+  <ol class="three">
+    <li><h3>Add your meeting</h3><p>Record with a microphone, or open an audio or video file.</p></li>
+    <li><h3>Get the text and minutes</h3><p>The app writes the transcript on your computer. An AI model then drafts the minutes.</p></li>
+    <li><h3>Check, then share</h3><p>Listen to the words behind each point and fix mistakes. Approve, then save a PDF or open an email draft.</p></li>
   </ol>
+  <h2 class="second">What makes it different</h2>
+  <dl class="facts">
+    <div><dt>It knows your words</dt><dd>A keyword dictionary links different spellings of names, deadlines and technical terms, in Urdu and English.</dd></div>
+    <div><dt>It shows its evidence</dt><dd>Every task and decision links to the time it was said.</dd></div>
+    <div><dt>It waits for you</dt><dd>You cannot email or message the minutes from the app until you approve them, and you press send yourself.</dd></div>
+    <div><dt>It keeps recordings private</dt><dd>Audio stays on your computer. Text goes to a cloud AI service only if you agree.</dd></div>
+  </dl>
 </div></section>
 
 <section id="screens" class="shots"><div class="wrap">
-  <h2>Inside the app</h2>
+  <h2>What it looks like</h2>
   <p class="lead">Both screens show built-in sample data, not a real meeting.</p>
   <div class="grid">
     <figure><a href="summary.png"><img src="summary.png" width="1860" height="1079" loading="lazy" alt="AI summary screen: transcript on the left, minutes with evidence times on the right"></a><figcaption>Review the minutes beside the transcript.</figcaption></figure>
@@ -138,7 +135,7 @@ footer { background:var(--ink); color:#d9dcfb; padding:32px 0; font-size:15px; }
 
 <section id="try" style="padding-bottom:0"><div class="wrap">
   <h2>Try it with demo files</h2>
-  <p class="lead">A fictional 49-second meeting read by two computer voices, in English. Download a file and open it in the app under Upload audio/video.</p>
+  <p class="lead">Listen to a made-up 49-second meeting, read in English by computer voices. To test the app, download a file and open it under Upload audio/video.</p>
   <div class="features">
     <div><h3>Clear audio</h3><audio controls preload="none" src="demo/demo_meeting_clean.mp3" aria-label="Clear demo meeting"></audio><p><a href="demo/demo_meeting_clean.mp3" download>Download MP3</a></p></div>
     <div><h3>Noisy audio</h3><audio controls preload="none" src="demo/demo_meeting_noisy.mp3" aria-label="Noisy demo meeting"></audio><p><a href="demo/demo_meeting_noisy.mp3" download>Download MP3</a>, with added hiss and 50 Hz hum</p></div>
