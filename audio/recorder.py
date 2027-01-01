@@ -48,6 +48,14 @@ def list_microphones() -> list[Microphone]:
     ]
 
 
+def default_microphone_name() -> str:
+    """Return the name of the Windows default input, or an empty string."""
+    try:
+        return str(sounddevice.query_devices(kind="input")["name"])
+    except (sounddevice.PortAudioError, ValueError):
+        return ""
+
+
 class Recorder:
     """Record mono 16-bit WAV.
 

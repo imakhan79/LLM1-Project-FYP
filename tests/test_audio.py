@@ -15,7 +15,9 @@ from audio.preprocessing import (
     resample, snr_db, to_mono,
 )
 from audio.noise_reduction import spectral_subtraction
-from audio.recorder import Recorder, RecorderState, RecordingError
+from audio.recorder import (
+    Recorder, RecorderState, RecordingError, default_microphone_name,
+)
 from audio.visualization import save_graphs
 
 RATE = 16_000
@@ -172,3 +174,13 @@ def test_silent_recording_is_detected(amplitude: float, silent: bool) -> None:
     recorder._on_audio(np.full((1600, 1), amplitude, dtype="float32"), 1600, None,
                        SimpleNamespace(input_overflow=False))
     assert recorder.nearly_silent is silent
+
+
+def test_default_microphone_name(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(sounddevice, "query_devices", lambda **_: {"name": "Stereo Mix"})
+    assert default_microphone_name() == "Stereo Mix"
+
+    def missing(**_):
+        raise sounddevice.PortAudioError("no device")
+    monkeypatch.setattr(sounddevice, "query_devices", missing)
+    assert default_microphone_name() == ""

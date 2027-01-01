@@ -15,7 +15,9 @@ from PySide6.QtWidgets import (
 
 from audio.converter import SUPPORTED_EXTENSIONS
 from audio.preprocessing import PreprocessingConfig
-from audio.recorder import Recorder, RecorderState, list_microphones, play, stop_playback
+from audio.recorder import (
+    Recorder, RecorderState, default_microphone_name, list_microphones, play, stop_playback,
+)
 from database.local_store import Meeting
 from gui.context import AppContext
 from gui.widgets import Page, Waveform, button, card, label, row
@@ -94,7 +96,8 @@ class RecorderPage(_CreatePage):
     def load_microphones(self) -> None:
         """Fill the device list."""
         self.microphone.clear()
-        self.microphone.addItem("Windows default", None)
+        name = default_microphone_name()
+        self.microphone.addItem(f"Windows default: {name}" if name else "Windows default", None)
 
         def load() -> None:
             for device in list_microphones():
