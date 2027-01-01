@@ -34,11 +34,13 @@ class ClaudeProvider:
     name = "claude"
     is_cloud = True
 
-    def __init__(self, api_key: str, model: str) -> None:
+    def __init__(self, api_key: str, model: str, timeout: float = 600.0,
+                 max_retries: int = 2) -> None:
         import anthropic
 
         self.model = model
-        self._client = anthropic.Anthropic(api_key=api_key)
+        self._client = anthropic.Anthropic(
+            api_key=api_key, timeout=timeout, max_retries=max_retries)
 
     def generate(self, prompt: str, system: str = SYSTEM_PROMPT) -> MeetingSummary:
         """Request structured output and translate SDK errors."""

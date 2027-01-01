@@ -1,7 +1,7 @@
 const $ = id => document.getElementById(id);
 const RATE = 16000, MAX_MINUTES = 30;
 const KINDS = ["Decision", "Task", "Condition", "Question"];
-let keywords = [], defaults = [], original = null, filtered = null, approved = false, savedId = "", dirty = false, audio = null, recorder = null, worker = null, timer = 0, busy = false, lines = [];
+let keywords = [], defaults = [], original = null, filtered = null, approved = false, savedId = "", dirty = false, audio = null, recorder = null, worker = null, timer = 0, busy = false, lines = [], draft = null, aiReady = false, asking = false;
 
 // The same normalization as the desktop app (dictionary/normalizer.py).
 const LETTERS = { "ي": "ی", "ى": "ی", "ك": "ک", "ه": "ہ", "ـ": "" };
@@ -175,7 +175,7 @@ $("go").onclick = () => {
       say(`Writing the text: part ${data.done + 1} of ${data.total}. Keep this page open.`);
     } else if (data.type === "done") {
       lines = data.chunks.map(c => ({ ...c, kind: "" })).filter(l => l.text);
-      savedId = ""; dirty = lines.length > 0; show(); finish(lines.length ? "Done. Check the text, because it can contain mistakes." : "No speech was found.", !lines.length);
+      draft = null; savedId = ""; dirty = lines.length > 0; show(); finish(lines.length ? "Done. Check the text, because it can contain mistakes." : "No speech was found.", !lines.length);
     } else { console.error(data.message); fail(); }
   };
   worker.postMessage({ audio, model: $("model").value, language: $("language").value });
@@ -208,18 +208,82 @@ function show() {
   minutes();
 }
 
+// Minutes are the lines the user picked plus the AI draft, if there is one.
+const HEADINGS = { Summary: "Summary", Discussion: "Discussion points", Decision: "Decisions", Task: "Tasks",
+  Condition: "Conditions", Suggestion: "Suggestions", Question: "Open questions" };
+const times = item => item.starts.length ? ` (${[...new Set(item.starts.map(clock))].join(", ")})` : "";
+const blocks = () => Object.keys(HEADINGS).map(kind => [kind, [
+  ...(draft?.items ?? []).filter(d => d.kind === kind && d.text),
+  ...lines.filter(l => l.kind === kind && l.text).map(l => ({ text: l.text, starts: [l.start] })),
+]]).filter(([, list]) => list.length);
+const contents = () => JSON.stringify([$("title").value, blocks().map(([kind, list]) => [kind, list.map(x => x.text + times(x))])]);
+
+function draftRow(item) {
+  const li = document.createElement("li"), text = document.createElement("span"), remove = document.createElement("button");
+  text.textContent = item.text; text.className = "text"; text.dir = "auto"; text.contentEditable = "plaintext-only";
+  text.setAttribute("role", "textbox"); text.setAttribute("aria-label", `${item.kind}, written by AI`);
+  text.onblur = () => { const now = text.textContent.trim(); if (now !== item.text) { item.text = now; dirty = true; check(); } };
+  remove.type = "button"; remove.className = "small noprint"; remove.textContent = "Remove"; remove.setAttribute("aria-label", `Remove: ${item.text}`);
+  remove.onclick = () => { draft.items = draft.items.filter(d => d !== item); dirty = true; minutes(); };
+  li.append(text, times(item) + " ", remove);
+  for (const warning of item.warnings) {
+    const p = document.createElement("p"); p.className = "warning noprint"; p.textContent = `Check: ${warning}`; li.append(p);
+  }
+  return li;
+}
+
 function minutes() {
-  const blocks = KINDS.map(kind => [kind, lines.filter(l => l.kind === kind && l.text)]).filter(([, list]) => list.length);
-  $("minutes").replaceChildren(...blocks.map(([kind, list]) => {
+  const all = blocks();
+  $("minutes").replaceChildren(...all.map(([kind, list]) => {
     const block = document.createElement("div"), title = document.createElement("h3"), ul = document.createElement("ul");
-    title.textContent = `${kind}s`;
-    ul.append(...list.map(l => { const li = document.createElement("li"); li.dir = "auto"; li.textContent = `${l.text} (${clock(l.start)})`; return li; }));
+    title.textContent = HEADINGS[kind];
+    ul.append(...list.map(x => { if (x.kind) return draftRow(x);
+      const li = document.createElement("li"); li.dir = "auto"; li.textContent = x.text + times(x); return li; }));
     block.append(title, ul); return block;
   }));
-  $("empty").hidden = blocks.length > 0;
-  const now = JSON.stringify([$("title").value, blocks]);
-  if (now !== approvedText) approved = false;
-  share(blocks.length > 0);
+  $("empty").hidden = all.length > 0;
+  $("drafted").hidden = !draft?.items.length;
+  $("drafted").textContent = draft ? `Drafted by AI (${draft.model}). Check every line against the recording.` : "";
+  $("omissions").replaceChildren(...(draft?.omissions ?? []).map(text => { const li = document.createElement("li"); li.textContent = text; return li; }));
+  check();
+}
+
+function check() {
+  if (contents() !== approvedText) approved = false;
+  $("ask").disabled = asking || !aiReady || !lines.length;
+  share(blocks().length > 0);
+}
+
+// The server holds the Claude key. The access code stops visitors from spending its credits.
+const askSay = (text, error = false) => { $("askNote").textContent = text; $("askNote").classList.toggle("error", error); };
+$("askForm").onsubmit = async event => {
+  event.preventDefault();
+  const sent = lines.filter(l => l.text), source = lines;
+  if (asking || !sent.length) return;
+  if (!confirm("Send the text of this meeting to Claude, a cloud AI service by Anthropic? The audio is not sent. Continue only if everyone in the meeting agreed.")) return;
+  if (draft && !confirm("Replace the current AI draft and your changes to it?")) return;
+  asking = true; check(); askSay("Claude is writing the minutes. This can take a few minutes. Keep this page open.");
+  try {
+    const response = await fetch("/api/minutes", {
+      method: "POST", headers: { "Content-Type": "application/json", "X-Access-Code": encodeURIComponent($("code").value.trim()) },
+      body: JSON.stringify({ consent: true, lines: sent.map(({ start, text }) => ({ start, text })), keywords: keywords.map(({ name, aliases, category }) => ({ name, aliases, category })) }),
+    });
+    const data = await response.json().catch(() => ({ error: "The server took too long or failed. Try again." }));
+    if (!response.ok) throw new Error(data.error || "The server failed. Try again.");
+    if (lines !== source) throw new Error("You opened another meeting, so the AI draft was not used.");
+    const at = text => text.replace(/^Segment (\d+)/, (all, id) => sent[id - 1] ? `The line at ${clock(sent[id - 1].start)}` : all);
+    draft = { model: data.model, omissions: data.omissions.map(at),
+      items: data.items.map(d => ({ kind: d.kind, text: d.text, warnings: d.warnings, starts: d.evidence.filter(id => sent[id - 1]).map(id => sent[id - 1].start) })) };
+    dirty = true; askSay("Draft ready. Click a line to correct it. AI can make mistakes.");
+  } catch (error) {
+    askSay(error instanceof TypeError ? "The server could not be reached. Check the internet." : error.message, true);
+  }
+  asking = false; minutes();
+};
+async function checkAi() {
+  try { const response = await fetch("/api/minutes"); aiReady = response.ok && (await response.json()).ready === true; } catch { aiReady = false; }
+  $("askFields").hidden = !aiReady;
+  askSay(aiReady ? "" : "AI minutes are not available on this website yet. You can still choose lines yourself."); check();
 }
 
 // Any change to the title or the minutes cancels the approval.
@@ -232,14 +296,11 @@ function share(ready) {
     : ready ? "Not approved. Check every line, then approve to unlock sharing." : "";
 }
 $("approve").onclick = () => {
-  approvedText = JSON.stringify([$("title").value, KINDS.map(kind => [kind, lines.filter(l => l.kind === kind && l.text)]).filter(([, list]) => list.length)]);
+  approvedText = contents();
   approved = true; minutes();
 };
 $("title").oninput = () => { dirty = lines.length > 0; minutes(); };
-const minutesText = () => [$("title").value || "Meeting minutes", ...KINDS.flatMap(kind => {
-  const list = lines.filter(l => l.kind === kind && l.text);
-  return list.length ? ["", `${kind}s`, ...list.map(l => `- ${l.text} (${clock(l.start)})`)] : [];
-})].join("\n");
+const minutesText = () => [$("title").value || "Meeting minutes", ...blocks().flatMap(([kind, list]) => ["", HEADINGS[kind], ...list.map(x => `- ${x.text}${times(x)}`)])].join("\n");
 const tooLong = url => { if (url.length < 1900) return false;
   note("These minutes are too long for a link. Use Copy, or save a PDF and attach it."); return true; };
 function note(text) { $("shareNote").textContent = text; }
@@ -264,7 +325,7 @@ function meetings() {
     for (const b of [open, remove]) { b.type = "button"; b.className = "small"; b.setAttribute("aria-label", `${b.textContent} ${m.title || "meeting"}`); }
     open.onclick = () => {
       if (busy || (dirty && !confirm("Open this meeting and lose unsaved changes?"))) return;
-      lines = m.lines; savedId = m.id; $("title").value = m.title; dirty = false; $("player").removeAttribute("src"); $("player").hidden = true;
+      lines = m.lines; draft = m.draft ?? null; savedId = m.id; $("title").value = m.title; dirty = false; $("player").removeAttribute("src"); $("player").hidden = true;
       audio = original = filtered = null; $("graphs").hidden = true; refresh(); show(); say("Saved meeting opened. Its audio was not saved."); $("check").scrollIntoView();
     };
     remove.onclick = () => { if (!confirm(`Delete "${m.title || "Meeting"}" from this browser?`)) return;
@@ -274,7 +335,7 @@ function meetings() {
 }
 $("keep").onclick = () => {
   savedId ||= crypto.randomUUID();
-  const entry = { id: savedId, title: $("title").value.trim(), date: new Date().toISOString(), lines: lines.map(({ start, text, kind }) => ({ start, text, kind })) };
+  const entry = { id: savedId, title: $("title").value.trim(), date: new Date().toISOString(), draft, lines: lines.map(({ start, text, kind }) => ({ start, text, kind })) };
   if (write("meetings", [entry, ...read("meetings", []).filter(m => m.id !== savedId)])) { dirty = false; note("Saved in this browser, without the audio."); meetings(); }
   else note("This browser could not save the meeting. Use Save as text file.");
 };
@@ -298,7 +359,7 @@ $("addWord").onsubmit = event => {
 $("resetWords").onclick = () => { if (defaults.length && confirm("Replace your list with the original one?")) { localStorage.removeItem("keywords"); setKeywords(defaults, false); } };
 
 $("save").onclick = () => {
-  const chosen = KINDS.flatMap(k => lines.filter(l => l.kind === k).map(l => `${k}: ${l.text} [${clock(l.start)}]`));
+  const chosen = blocks().flatMap(([kind, list]) => list.map(x => `${kind}: ${x.text}${times(x)}`));
   const text = [$("title").value || "Meeting", "", ...(chosen.length ? ["MINUTES", ...chosen, ""] : []), "TRANSCRIPT",
     ...lines.map(l => `[${clock(l.start)}] ${l.text}`)].join("\r\n");
   const link = document.createElement("a");
@@ -309,4 +370,4 @@ $("print").onclick = () => { $("printTitle").textContent = $("title").value || "
 window.addEventListener("beforeunload", e => { if (busy || recorder?.state === "recording" || dirty) e.preventDefault(); });
 fetch("keywords.json").then(r => r.json()).then(list => { defaults = list; setKeywords(read("keywords", list), false); })
   .catch(() => setKeywords(read("keywords", []), false));
-meetings(); minutes(); refresh();
+meetings(); minutes(); refresh(); checkAi();

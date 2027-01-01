@@ -17,7 +17,7 @@ Urdu-English meeting recordings into evidence-linked English minutes.
 - [Testing](docs/TESTING.md)
 - [Troubleshooting](docs/TROUBLESHOOTING.md)
 - [Demo files](website/demo): fictional meeting read by computer voices, script and sample PDF
-- [Use online, no installation](https://llm1-project-fyp.vercel.app): transcript and keywords in the browser, without AI minutes
+- [Use online, no installation](https://llm1-project-fyp.vercel.app): transcript, keywords and minutes in the browser. AI minutes need [a one-time setup](docs/ONLINE_AI_SETUP.md)
 - [About the project](https://llm1-project-fyp.vercel.app/about.html)
 
 ## Start the app

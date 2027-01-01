@@ -18,5 +18,10 @@
         }
       ]
     }
-  ]
+  ],
+  "functions": {
+    "api/minutes.py": {
+      "maxDuration": 300
+    }
+  }
 }

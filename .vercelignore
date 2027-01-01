@@ -1,4 +1,10 @@
-# Only the project website is deployed. The desktop app cannot run on Vercel.
+# Only the website and the code of the AI minutes function are deployed.
 /*
 !/website
 !/vercel.json
+!/api
+!/ai
+!/dictionary
+!/speech
+!/config
+__pycache__

@@ -1,0 +1,5 @@
+# Only what the AI minutes function needs. Keep the versions equal to ../requirements.txt.
+anthropic==1.17.0
+pydantic==2.14.4
+rapidfuzz==3.14.7
+python-dotenv==1.2.5
